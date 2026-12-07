@@ -1,6 +1,7 @@
 ---
 name: sketch-lesson
 description: Explain any concept or source as a narrated ink sketch with characters, drawn live by one pen, ~4 min of video.
+license: MIT
 disable-model-invocation: true
 argument-hint: "<concept, link, file or existing lesson folder> [--tts kokoro] [--voice <voice>]"
 ---

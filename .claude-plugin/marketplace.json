@@ -1,0 +1,12 @@
+{
+  "name": "bertrindade",
+  "description": "Claude Code skills by Bernardo T. Abreu.",
+  "owner": {"name": "Bernardo T. Abreu", "url": "https://github.com/berTrindade"},
+  "plugins": [
+    {
+      "name": "bernardo",
+      "source": "./",
+      "description": "Narrated video lessons drawn by one pen and acted out by characters."
+    }
+  ]
+}

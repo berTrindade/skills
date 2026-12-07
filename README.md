@@ -6,9 +6,9 @@ Claude Code skills I made and use.
 
 Turns a topic, a link, a PDF or some code into a narrated video of about 4 minutes. Characters act out the idea, and everything is drawn live by one pen.
 
-![A mail carrier falls over, then gets up and finds the letter still in the outbox](docs/sketch-lesson.gif)
+[![Ana says "I'm winning!" while the notebook already shows Ben's lower bid, then the words "lost update" are drawn](docs/sketch-lesson.gif)](docs/sketch-lesson.mp4)
 
-This clip explains a transactional outbox: the job crashes, and the message is still there when it gets up.
+**[Watch 30 seconds with sound](docs/sketch-lesson.mp4).** Two people bid in the same millisecond, and the lower bid overwrites the higher one.
 
 ### Install
 
@@ -16,13 +16,16 @@ This clip explains a transactional outbox: the job crashes, and the message is s
 npx skills add berTrindade/skills
 ```
 
-Then run the setup once, from wherever the skill was installed:
+Or, in Claude Code, install it as a plugin:
 
-```sh
-~/.claude/skills/sketch-lesson/scripts/setup.sh
+```txt
+/plugin marketplace add berTrindade/skills
+/plugin install bernardo@bertrindade
 ```
 
-You need Node 18 or newer, ffmpeg, and either [uv](https://docs.astral.sh/uv/) or Python 3.10 to 3.12.
+Pick one. As a plugin, the command is `/bernardo:sketch-lesson`.
+
+You need Node 18 or newer, ffmpeg, and either [uv](https://docs.astral.sh/uv/) or Python 3.10 to 3.12. The first time you use it, Claude runs a one-time setup that downloads the voice and the video tools.
 
 ### Use
 
