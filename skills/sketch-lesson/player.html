@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@700&display=swap">
+<style>
+/* The page is the paper: same colour as the drawing, no frame around it. */
+:root { --ink: #22201e; --paper: #fffdf8; --hot: #ff7a4d; color-scheme: light; }
+body { margin: 0; min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 12px; background: var(--paper); color: var(--ink); font: 700 clamp(16px, 4.4vw, 20px)/1.5 "Shantell Sans", "Comic Sans MS", cursive; }
+h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+main { position: relative; width: min(100vw, (100dvh - 72px) * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; }
+video, .sheet, .sheet img { position: absolute; inset: 0; width: 100%; height: 100%; }
+video { background: var(--paper); outline-offset: -3px; }
+.sheet { background: var(--paper); transform-origin: 0 0; transition: transform .5s cubic-bezier(.6, 0, .15, 1), opacity .2s, visibility 0s; }
+.watching .sheet { opacity: 0; visibility: hidden; transition-delay: 0s, .45s, .65s; }
+.cut .sheet { transition: none; }
+.sheet button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; outline: 0; -webkit-tap-highlight-color: transparent; }
+.sheet svg { position: absolute; inset: -7% -5%; width: 110%; height: 114%; overflow: visible; }
+.sheet path { fill: none; stroke: var(--hot); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .35s ease-out; }
+.sheet button:is(:focus-visible, .here) path { stroke-dashoffset: 0; opacity: 1; }
+.sheet button:focus-visible path { stroke: var(--ink); }
+@media (hover: hover) { .sheet button:hover path { stroke-dashoffset: 0; opacity: 1; } }
+p { margin: 0; padding: 0 16px; min-height: 44px; display: flex; align-items: center; text-align: center; }
+p button { font: inherit; color: inherit; background: none; border: 0; padding: 8px 2px; cursor: pointer; text-decoration: underline var(--hot) 4px; text-underline-offset: 5px; }
+p button:focus-visible { outline: 3px solid var(--ink); border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet path { transition: none !important; } }
+</style>
+<h1>{{TITLE}}</h1>
+<main><video src="video.mp4" controls playsinline preload="auto"></video><div class="sheet"><img src="sheet.png" alt=""></div></main>
+<p><span><button id="go">Play from the start</button><span id="hint">, or pick a scene.</span></span></p>
+<script>
+const {zoom, scenes, lines} = {{DATA}};
+const $ = (s) => document.querySelector(s), main = $('main'), video = $('video'), sheet = $('.sheet'), go = $('#go'), hint = $('#hint');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const buttons = scenes.map((s, i) => {
+  const b = document.createElement('button');
+  b.ariaLabel = `Scene ${i + 1}: ${s.name}`; b.title = s.name;
+  b.style.cssText = `left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%`;
+  b.innerHTML = '<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 4C40 1 84 1 95 4C100 8 100 48 96 55C80 59 20 59 5 56C0 50 0 10 4 5C8 2 18 2 30 5"/></svg>';
+  b.onclick = () => watch(s.from, i); sheet.append(b); return b;
+});
+const captions = video.addTextTrack('captions', 'Captions', document.documentElement.lang);
+for (const [from, to, text] of lines) captions.addCue(new VTTCue(from, to + 0.2, text));
+captions.mode = 'disabled';
+
+const sceneNow = () => Math.max(0, scenes.findLastIndex((s) => video.currentTime >= s.from - 0.05));
+/** Puts the sheet where the camera would be on scene i, so the drawing and the film line up. */
+const closeUp = (i) => { const s = scenes[i]; sheet.style.transform = `translate(${50 - (s.x + s.w / 2) * zoom}%, ${50 - (s.y + s.h / 2) * zoom}%) scale(${zoom})`; };
+const mode = (watching) => { main.classList.toggle('watching', watching); sheet.inert = watching; video.inert = !watching; hint.hidden = watching; };
+let timer;
+function watch(from, i) {
+  if (video.error) { hint.hidden = false; hint.textContent = '. The video is missing: keep video.mp4 in the same folder as this page.'; return; }
+  main.classList.remove('cut'); video.pause(); video.currentTime = from; closeUp(i); mode(true); go.textContent = 'See the whole drawing'; video.focus({preventScroll: true});
+  clearTimeout(timer); timer = setTimeout(() => video.play(), still.matches ? 0 : 500);
+}
+function wholeSheet(ended) {
+  clearTimeout(timer); const i = sceneNow(); video.pause(); main.classList.toggle('cut', ended); sheet.style.transform = ''; mode(false);
+  buttons.forEach((b, k) => b.classList.toggle('here', !ended && k === i)); go.textContent = ended ? 'Watch it again' : 'Keep watching'; go.focus({preventScroll: true, focusVisible: false});
+}
+go.onclick = () => main.classList.contains('watching') ? wholeSheet(false) : go.textContent === 'Keep watching' ? watch(video.currentTime, sceneNow()) : watch(0, 0);
+video.onended = () => wholeSheet(true); // the film ends on this same drawing, so the swap doesn't show
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.fullscreenElement && main.classList.contains('watching')) wholeSheet(false); });
+mode(false);
+</script>
+</html>

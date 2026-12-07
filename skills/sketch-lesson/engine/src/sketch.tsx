@@ -5,14 +5,16 @@
  */
 import React, {createContext, useContext} from 'react';
 import {getWaveformPortion, useAudioData} from '@remotion/media-utils';
-import {AbsoluteFill, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {BASE, Clock0, makeStage as stage, PanelDef, Skin, useFonts, useInside, useReal, useT, Width} from './stage';
-export {BASE, kf, makeAt, ramp, useT} from './stage';
-export type {PanelDef} from './stage';
+import {interpolate, staticFile, useCurrentFrame} from 'remotion';
+import script from 'lesson/lesson.json';
+import comicMono from '../fonts/ComicMono-Bold.ttf';
+import shantell from '../fonts/ShantellSans-var.ttf';
+import {GAP_X, W} from './layout.mjs';
+import {BASE, makeFilm, Scene, useInside, useNow, useReal, useReport} from './stage';
+export {BASE, cues, ramp, through, useNow} from './stage';
 
 export const C = {ink: '#22201e', paper: '#fffdf8', hot: '#ff7a4d', wash: '#ffd5c2'};
 export const HAND = '"Shantell Sans"', MONO = '"Comic Mono"';
-const GX = 84, clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const unit = (v: number) => Math.min(1, Math.max(0, v));
 
 /* ── the pen ── */
@@ -46,7 +48,8 @@ export const Ink: React.FC<{d: string; w?: number; stroke?: string; fill?: strin
 };
 /** Draws its children at `at` and takes them off the paper at `out`. Nothing pops or fades. */
 export const Draw: React.FC<{at?: number; out?: number; d?: number; children: React.ReactNode}> = ({at = -9, out = 1e9, d = 0.45, children}) => {
-  const t = useT(), q = useContext(Pen); if (t < at || t > out + 0.14) return null;
+  const t = useNow(), q = useContext(Pen), report = useReport(); if (out < at + d) report(`drawn at ${at.toFixed(1)} s`, `erased at ${out.toFixed(1)} s, before the pen is done`);
+  if (t < at || t > out + 0.14) return null;
   return <Pen.Provider value={Math.min(q, unit((t - at) / d), 1 - unit((t - out) / 0.14))}>{children}</Pen.Provider>;
 };
 /** Filled details (eyes, dots) that appear once the outline around them exists. */
@@ -54,17 +57,17 @@ const Late: React.FC<{children: React.ReactNode}> = ({children}) => useContext(P
 
 /* ── words ── */
 let ctx: CanvasRenderingContext2D | null = null;
-export const measure = (s: string, size: number, font = HAND) => { ctx ??= document.createElement('canvas').getContext('2d')!; ctx.font = `700 ${size}px ${font}`; return ctx.measureText(s).width; };
+export const widthOf = (s: string, size: number, font = HAND) => { ctx ??= document.createElement('canvas').getContext('2d')!; ctx.font = `700 ${size}px ${font}`; return ctx.measureText(s).width; };
 /** Handwriting, written letter by letter while its drawing is on the way. */
 export const Txt: React.FC<{x: number; y: number; size: number; children: string; font?: string; fill?: string; anchor?: 'start' | 'middle'}> = ({x, y, size, children, font = HAND, fill = C.ink, anchor = 'middle'}) => {
   const n = Math.ceil(children.length * unit((useContext(Pen) - 0.15) / 0.85)); if (!n) return null;
-  return <text x={anchor === 'middle' ? x - measure(children, size, font) / 2 : x} y={y} xmlSpace="preserve" style={{fontFamily: font, fontSize: size, fontWeight: 700, fill}}>{children.slice(0, n)}</text>;
+  return <text x={anchor === 'middle' ? x - widthOf(children, size, font) / 2 : x} y={y} xmlSpace="preserve" style={{fontFamily: font, fontSize: size, fontWeight: 700, fill}}>{children.slice(0, n)}</text>;
 };
 /** Speech (or thought) balloon centred on x, top at y, tail ending at `to`. The outline and the tail are one line. */
 export const Balloon: React.FC<{x: number; y: number; lines: string[]; to: [number, number]; at?: number; out?: number; think?: boolean; size?: number}> = (p) => <Draw at={p.at} out={p.out}><BalloonIn {...p} /></Draw>;
 const BalloonIn: React.FC<React.ComponentProps<typeof Balloon>> = ({x, y, lines, to, think, size = 18}) => {
-  const t = useT(), lh = size * 1.22, w = Math.max(...lines.map((l) => measure(l, size))) + 28, h = lines.length * lh + 13, l = x - w / 2, b = y + h;
-  useInside(lines[0], t, l, y, w, h);
+  const t = useNow(), lh = size * 1.22, w = Math.max(...lines.map((l) => widthOf(l, size))) + 28, h = lines.length * lh + 13, l = x - w / 2, b = y + h;
+  useInside(lines[0], l, y, w, h);
   const side = !think && (to[0] < l ? -1 : to[0] > l + w ? 1 : 0), X = (v: number) => side === -1 ? 2 * x - v : v, R = l + w, r = side ? Math.min(14, h / 2 - 6) : Math.min(16, h / 2), my = y + h / 2, tb = Math.min(Math.max(to[0], l + 24), R - 24);
   const round = `L${X(R)} ${y + r} Q${X(R)} ${y} ${X(R - r)} ${y} L${X(l + r)} ${y} Q${X(l)} ${y} ${X(l)} ${y + r} L${X(l)} ${b - r} Q${X(l)} ${b} ${X(l + r)} ${b}`, end = `L${X(R - r)} ${b} Q${X(R)} ${b} ${X(R)} ${b - r}`;
   const d = side ? `M${X(R)} ${my + 6} L${to[0]} ${to[1]} L${X(R)} ${my - 6} ${round} ${end} Z` : think ? `M${R} ${b - r} ${round} ${end} Z` : `M${R} ${b - r} ${round} L${tb - 7} ${b} L${to[0]} ${to[1]} L${tb + 7} ${b} ${end} Z`;
@@ -75,24 +78,24 @@ const BalloonIn: React.FC<React.ComponentProps<typeof Balloon>> = ({x, y, lines,
 /** Where we are: a heading over a swipe of marker, top left. */
 export const Cap: React.FC<{text: string; at?: number; out?: number; x?: number; y?: number}> = (p) => <Draw at={p.at} out={p.out} d={0.6}><CapIn {...p} /></Draw>;
 const CapIn: React.FC<React.ComponentProps<typeof Cap>> = ({text, x = 22, y = 12}) => {
-  const w = measure(text, 26); useInside(text, useT(), x - 4, y, w + 8, 34);
+  const w = widthOf(text, 26); useInside(text, x - 4, y, w + 8, 34);
   return <><Ink d={`M${x} ${y + 24} L${x + w + 2} ${y + 22}`} stroke={C.wash} w={14} /><Txt x={x} y={y + 26} size={26} anchor="start">{text}</Txt></>;
 };
 /** Says which real part a character or prop is. Paper behind it keeps it readable over a line. */
 export const Tag: React.FC<{x: number; y?: number; text: string; at?: number; out?: number}> = ({x, y = 339, text, at, out}) => {
-  const w = measure(text, 16) + 10;
+  const w = widthOf(text, 16) + 10;
   return <Draw at={at} out={out}><Late><rect x={x - w / 2} y={y - 9} width={w} height={19} fill={C.paper} /></Late><Txt x={x} y={y + 5.5} size={16}>{text}</Txt></Draw>;
 };
 /** The number or word that matters: big, underlined twice in orange. */
 export const Shout: React.FC<{x: number; y: number; text: string; at?: number; out?: number; size?: number}> = (p) => <Draw at={p.at} out={p.out}><ShoutIn {...p} /></Draw>;
 const ShoutIn: React.FC<React.ComponentProps<typeof Shout>> = ({x, y, text, size = 30}) => {
-  const w = measure(text, size), u = y + size * 0.52; useInside(text, useT(), x - w / 2, y - size * 0.5, w, size * 1.2);
+  const w = widthOf(text, size), u = y + size * 0.52; useInside(text, x - w / 2, y - size * 0.5, w, size * 1.2);
   return <><Ink d={`M${x - w / 2} ${u} Q${x} ${u - size * 0.14} ${x + w / 2} ${u - 1} M${x - w * 0.36} ${u + size * 0.17} Q${x} ${u + size * 0.06} ${x + w * 0.4} ${u + size * 0.14}`} stroke={C.hot} w={Math.max(3.5, size * 0.1)} /><Txt x={x} y={y + size * 0.34} size={size}>{text}</Txt></>;
 };
 /** A verdict: a word circled twice in orange. */
 export const Ring: React.FC<{x: number; y: number; text: string; at: number; size?: number; rot?: number}> = (p) => <Draw at={p.at} d={0.55}><RingIn {...p} /></Draw>;
 const RingIn: React.FC<React.ComponentProps<typeof Ring>> = ({x, y, text, size = 36, rot = -5}) => {
-  const rx = measure(text, size) / 2 + size * 0.55, ry = size * 0.8;
+  const rx = widthOf(text, size) / 2 + size * 0.55, ry = size * 0.8;
   // just under two turns, each a little wider than the last
   const loop = Array.from({length: 45}, (_, i) => { const g = -2.3 + i / 44 * 11.6, k = 1 + i / 44 * 0.1; return `${i ? 'L' : 'M'}${(Math.cos(g) * rx * k).toFixed(1)} ${(Math.sin(g) * ry * k).toFixed(1)}`; }).join(' ');
   return <g transform={`translate(${x} ${y}) rotate(${rot})`}><Late><ellipse rx={rx} ry={ry} fill={C.paper} /></Late>
@@ -113,8 +116,8 @@ const FRINGE = 'M-20 -107 C-20 -124 -10 -133 2 -133 C15 -133 22 -123 21 -107 C13
 /** Person standing on `base`. armL/armR: 0 down, 1 raised. Breathes and blinks alone, looks toward the middle of the scene (or `gaze`: -1 left, 1 right), and inside `talk` windows the mouth follows the voice. */
 export const Person: React.FC<{x: number; base?: number; s?: number; look: Look; mood?: 'happy' | 'sad' | 'wow'; armL?: number; armR?: number; hold?: boolean; talk?: [number, number][]; at?: number; out?: number; walk?: boolean; rot?: number; gaze?: number}> =
   ({x, base = BASE, s = 1.25, look, mood = 'happy', armL = 0, armR = 0, hold, talk = [], at, out, walk, rot = 0, gaze}) => {
-    const r = useReal(), t = useT(), pw = useContext(Width), v = useContext(Voice), seed = x * 0.37 % 5, up = Math.sin(r * 2.6 + seed) * 1.2 - (walk ? Math.abs(Math.sin(r * 9)) * 5 : 0), st = walk ? Math.sin(r * 9) * 12 : 0;
-    const g = (gaze ?? (Math.abs(x - pw / 2) < 50 ? 0 : Math.sign(pw / 2 - x))) * 3.5, shut = (r + seed) % 3.4 < 0.13, open = talk.some(([a, b]) => t > a && t < b) ? v : 0, {hair = 'short', hat, top = 'plain'} = look;
+    const r = useReal(), t = useNow(), v = useContext(Voice), seed = x * 0.37 % 5, up = Math.sin(r * 2.6 + seed) * 1.2 - (walk ? Math.abs(Math.sin(r * 9)) * 5 : 0), st = walk ? Math.sin(r * 9) * 12 : 0;
+    const g = (gaze ?? (Math.abs(x - W / 2) < 50 ? 0 : Math.sign(W / 2 - x))) * 3.5, shut = (r + seed) % 3.4 < 0.13, open = talk.some(([a, b]) => t > a && t < b) ? v : 0, {hair = 'short', hat, top = 'plain'} = look;
     const arm = (d: number, p: number) => { const hx = hold ? d * 5 : d * (28 + 10 * p), hy = hold ? -58 : -(48 + 76 * p), path = `M${d * 15} -76 Q${hold ? d * 30 : (d * 15 + hx) / 2 + d * 8} ${hold ? -56 : (hy - 76) / 2 + 10 * p} ${hx} ${hy}`;
       return <>{hold && top === 'black' && <Ink d={path} w={7.5} a={0.6} stroke={C.paper} />}<Ink d={path} w={3.4} a={0.6} /><Late><circle cx={hx} cy={hy} r={3.6} fill={C.paper} stroke={C.ink} strokeWidth={2.4} /></Late></>; };
     return <Draw at={at} out={out} d={0.6}><g transform={`translate(${x} ${base}) rotate(${rot}) scale(${s})`}>
@@ -152,11 +155,11 @@ type Row = {text: string; at?: number; strike?: number; ok?: number; hot?: [numb
 /** A page of notes: a table, a record, a rule written in code. A row is written at `at`, struck out at `strike`, ticked at `ok`, marked from hot[0] to hot[1]. */
 export const Book: React.FC<{x: number; y: number; w: number; title: string; rows: Row[]; size?: number; at?: number; out?: number}> = (p) => <Draw at={p.at} out={p.out} d={0.6}><BookIn {...p} /></Draw>;
 const BookIn: React.FC<React.ComponentProps<typeof Book>> = ({x, y, w, title, rows, size = 18}) => {
-  const t = useT(), lh = size * 1.45, h = 36 + rows.length * lh, on = useContext(Pen);
-  const wide = Math.max(measure(title, 17), ...rows.map((r) => measure(r.text, size, MONO) + (r.ok !== undefined ? size * 1.3 : 0))) + 24; useInside(title, t, x, y, Math.max(w, wide), h);
-  if (wide > w + 1) console.warn(`OVERFLOW t=${t.toFixed(2)} box=${title.replace(/\s+/g, '_')} over=${Math.round(wide - w)}px`);
+  const t = useNow(), lh = size * 1.45, h = 36 + rows.length * lh, on = useContext(Pen), report = useReport();
+  const wide = Math.max(widthOf(title, 17), ...rows.map((r) => widthOf(r.text, size, MONO) + (r.ok !== undefined ? size * 1.3 : 0))) + 24; useInside(title, x, y, Math.max(w, wide), h);
+  if (wide > w + 1) report(title, `needs w={${Math.ceil(wide)}}, has ${w}`);
   return <><Ink d={rect(x, y, w, h)} fill={C.paper} /><Ink d={`M${x + 3} ${y + 27} L${x + w - 3} ${y + 27}`} w={2} /><Txt x={x + w / 2} y={y + 20} size={17}>{title}</Txt>
-    {rows.map((r, i) => { const ry = y + 30 + lh * i, p = Math.min(on, unit((t - (r.at ?? -9)) / 0.5)), tw = measure(r.text, size, MONO); if (p <= 0) return null;
+    {rows.map((r, i) => { const ry = y + 30 + lh * i, p = Math.min(on, unit((t - (r.at ?? -9)) / 0.5)), tw = widthOf(r.text, size, MONO); if (p <= 0) return null;
       return <g key={i}>{r.hot && t < r.hot[1] && <Ink d={`M${x + 5 + lh * 0.39} ${ry + lh * 0.52} L${x + w - 5 - lh * 0.39} ${ry + lh * 0.5}`} stroke={C.wash} w={lh * 0.78} p={unit((t - r.hot[0]) / 0.3)} />}
         <Pen.Provider value={p}><Txt x={x + 12} y={ry + lh * 0.72} size={size} font={MONO} anchor="start">{r.text}</Txt></Pen.Provider>
         {r.at !== undefined && p > 0 && p < 1 && on === 1 && <Pencil x={x + 14 + tw * p} y={ry + lh * 0.72} />}
@@ -165,7 +168,7 @@ const BookIn: React.FC<React.ComponentProps<typeof Book>> = ({x, y, w, title, ro
 };
 /** Someone's open page. `steps` = [[time, text], ...]; a change is marked for half a second. */
 export const Screen: React.FC<{x: number; y: number; steps: [number, string][]; w?: number; at?: number; title?: string}> = ({x, y, steps, w = 110, at, title = 'the lot'}) => {
-  const t = useT(), i = steps.reduce((a, s, k) => t >= s[0] ? k : a, 0), hot = i > 0 && t < steps[i][0] + 0.6, c = x + w / 2;
+  const t = useNow(), i = steps.reduce((a, s, k) => t >= s[0] ? k : a, 0), hot = i > 0 && t < steps[i][0] + 0.6, c = x + w / 2;
   return <Draw at={at}><Ink d={`M${c - 12} ${y + 76} L${c - 14} ${y + 88} M${c + 12} ${y + 76} L${c + 14} ${y + 88} M${c - 24} ${y + 88} L${c + 24} ${y + 88}`} /><Ink d={rect(x, y, w, 76)} fill={hot ? C.wash : C.paper} /><Ink d={`M${x + 3} ${y + 25} L${x + w - 3} ${y + 25}`} w={2} />
     <Txt x={c} y={y + 18} size={15}>{title}</Txt><Txt x={c} y={y + 58} size={26} font={MONO}>{steps[i][1]}</Txt></Draw>;
 };
@@ -181,15 +184,15 @@ export const Envelope: React.FC<{x: number; y: number; at?: number; out?: number
   <Draw at={at} out={out} d={0.3}><Ink d={rect(x - 20, y - 13, 40, 26)} fill={hot ? C.hot : C.paper} a={0.7} /><Ink d={`M${x - 19} ${y - 12} L${x} ${y + 3} L${x + 19} ${y - 12}`} w={2.6} a={0.6} /></Draw>);
 /** Envelope thrown in an arc from a to b, leaving at `at`; b swallows it. */
 export const Throw: React.FC<{a: [number, number]; b: [number, number]; at: number; d?: number}> = ({a, b, at, d = 0.55}) => {
-  const p = (useT() - at) / d; if (p < 0 || p > 1) return null;
+  const p = (useNow() - at) / d; if (p < 0 || p > 1) return null;
   return <g transform={`translate(${a[0] + (b[0] - a[0]) * p} ${a[1] + (b[1] - a[1]) * p - Math.sin(p * Math.PI) * 50}) rotate(${p * 360}) scale(0.8)`}><Envelope x={0} y={0} /></g>;
 };
 export const Mailbox: React.FC<{x: number; y: number; name: string; hits?: number[]}> = ({x, y, name, hits = []}) => {
-  const t = useT(), hot = hits.some((h) => t > h && t < h + 0.5);
+  const t = useNow(), hot = hits.some((h) => t > h && t < h + 0.5);
   return <g><Ink d={`M${x - 4} ${y + 44} L${x - 4} ${BASE} M${x + 4} ${y + 44} L${x + 4} ${BASE}`} a={0.7} /><g transform={`translate(0 ${hot ? -4 : 0})`}><Ink d={`M${x - 32} ${y + 44} L${x - 32} ${y + 20} C${x - 32} ${y - 6} ${x + 32} ${y - 6} ${x + 32} ${y + 20} L${x + 32} ${y + 44} Z`} fill={hot ? C.hot : C.paper} /><Ink d={`M${x - 18} ${y + 20} L${x + 18} ${y + 20}`} w={4.5} a={0.5} /></g><Tag x={x} text={name} /></g>;
 };
 export const Megaphone: React.FC<{x: number; y: number; on?: [number, number][]}> = ({x, y, on = []}) => {
-  const t = useT(), r = useReal(), live = on.some(([a, b]) => t > a && t < b);
+  const t = useNow(), r = useReal(), live = on.some(([a, b]) => t > a && t < b);
   return <g transform={`translate(${x} ${y}) rotate(${live ? Math.sin(r * 40) * 3 : 0}) scale(1.7)`}><Ink d="M0 -6 L40 -26 L40 26 L0 6 Z" fill={C.hot} w={2} a={0.7} /><Ink d="M0 -8 L-15 -8 L-15 8 L0 8 Z M-8 8 L-5 22 L3 22 L2 8" fill={C.paper} w={2} a={0.6} />
     {live && [0, 1, 2].filter((i) => r * 6 % 4 > i).map((i) => <Ink key={i} d={`M${50 + i * 11} ${-14 - i * 5} q9 ${14 + i * 5} 0 ${28 + i * 10}`} w={2} a={0.6} />)}</g>;
 };
@@ -199,21 +202,29 @@ export const Cross: React.FC<{x: number; y: number; r?: number; at: number}> = (
 
 /* ── the sheet ── */
 /** A scene has no border: it draws itself as the camera arrives, standing on a ground line that runs on into the next scene. */
-const Scene: Skin['Frame'] = ({x, y, w, t, from, floor = true, children}) => {
-  const q = unit((useReal() - from + 0.55) / 0.7); if (!q) return null;
-  return <g transform={`translate(${x} ${y})`}><Pen.Provider value={q}>{floor && <Ink d={`M${-GX / 2} ${BASE + 3} L${w + GX / 2} ${BASE + 3}`} w={2.6} a={1.4} />}
-    <Clock0.Provider value={t}><Width.Provider value={w}>{children}</Width.Provider></Clock0.Provider></Pen.Provider></g>;
+const Frame: Parameters<typeof makeFilm>[2] = ({x, y, from, floor = true, children}) => {
+  const q = unit((useReal() - from + 0.6) / 0.7); if (!q) return null;
+  return <g transform={`translate(${x} ${y})`}><Pen.Provider value={q}>{floor && <Ink d={`M${-GAP_X / 2} ${BASE + 3} L${W + GAP_X / 2} ${BASE + 3}`} w={2.6} a={1.4} />}{children}</Pen.Provider></g>;
 };
-const FACES = [['Shantell Sans', 'ShantellSans-var.ttf', '300 800'], ['Comic Mono', 'ComicMono-Bold.ttf', '700']];
-export const makeStage = (audio: string, panels: PanelDef[], end: number, zoomOut: number): React.FC => {
-  const Sheet = stage(audio, panels, end, zoomOut, {gapX: GX, gapY: 60, bg: C.paper, Frame: Scene, faces: FACES, amp: 6});
-  return () => { const data = useAudioData(staticFile(audio)), t = useReal(); if (!data) return null;
+/** The title in n lines of about the same length. */
+const split = (n: number) => {
+  const lines = ['']; let left = script.title.length;
+  script.title.split(' ').forEach((w) => { const k = lines.length - 1; if (lines[k] && lines.length < n && lines[k].length + w.length / 2 > left / (n - k)) { left -= lines[k].length; lines.push(w); } else lines[k] += (lines[k] && ' ') + w; });
+  return lines;
+};
+/** The title card, as large as it fits. */
+const Title: React.FC = () => {
+  const [size, lines] = [1, 2, 3].map(split).map((l) => [Math.min(96, 250 / l.length, 560 / Math.max(...l.map((s) => widthOf(s, 1)))), l] as const).reduce((a, b) => b[0] > a[0] + 1 ? b : a);
+  const top = 165 - lines.length * size * 0.52, end = top + lines.length * size * 1.04, w = widthOf(lines.at(-1)!, size);
+  return <>{lines.map((l, i) => <Txt key={i} x={34} y={top + size * (0.8 + i * 1.04)} size={size} anchor="start">{l}</Txt>)}<Ink d={`M36 ${end + 8} Q${34 + w / 2} ${end - 2} ${34 + w} ${end + 6}`} stroke={C.hot} w={7} /><Txt x={36} y={end + 46} size={26} anchor="start">{script.sub}</Txt></>;
+};
+/** The whole lesson: one drawing for every scene in lesson.json, under the same name. `Drawing.shake = second` jolts the camera. */
+export const film = (drawings: Record<string, Scene>): React.FC => {
+  const names = script.scenes.map((s) => s.name), off = [...names.filter((n) => !drawings[n]), ...Object.keys(drawings).filter((n) => !names.includes(n))];
+  if (off.length) throw new Error(`lesson.json and film() don't agree on: ${off.join(', ')}`);
+  const Film = makeFilm(names.map((n) => drawings[n]), Title, Frame, [['Shantell Sans', shantell, '300 800'], ['Comic Mono', comicMono, '700']], C.paper);
+  return () => { const data = useAudioData(staticFile('voice.wav')), t = useReal(); if (!data) return null;
     // loudness of the 80 ms around this frame; normal speech in these narrations sits between 0.02 and 0.3
-    const loud = getWaveformPortion({audioData: data, startTimeInSeconds: Math.min(Math.max(0, t - 0.04), data.durationInSeconds - 0.1), durationInSeconds: 0.08, numberOfSamples: 1, outputRange: 'zero-to-one', normalize: false})[0].amplitude;
-    return <Voice.Provider value={interpolate(loud, [0.02, 0.16], [0, 1], clamp)}><Sheet /></Voice.Provider>; };
+    const loud = t > data.durationInSeconds - 0.2 ? 0 : getWaveformPortion({audioData: data, startTimeInSeconds: Math.max(0, t - 0.04), durationInSeconds: 0.08, numberOfSamples: 1, outputRange: 'zero-to-one', normalize: false})[0].amplitude;
+    return <Voice.Provider value={interpolate(loud, [0.02, 0.16], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}><Film /></Voice.Provider>; };
 };
-/** Poster: the title in handwriting, with one drawing on the right (drawn in a 640×360 scene). */
-export const makePoster = (title: string[], sub: string, Art: React.FC): React.FC => () => { if (!useFonts(FACES)) return null;
-  return <AbsoluteFill><svg width={1920} height={1080} viewBox="0 0 640 360"><rect width={640} height={360} fill={C.paper} /><Clock0.Provider value={1e6}><Title lines={title} sub={sub} /><Ink d={`M0 ${BASE + 3} L640 ${BASE + 3}`} w={2.6} /><Art /></Clock0.Provider></svg></AbsoluteFill>; };
-export const Title: React.FC<{lines: string[]; sub: string}> = ({lines, sub}) => { const w = Math.max(...lines.map((l) => measure(l, 68))), y = 90 + lines.length * 70;
-  return <>{lines.map((l, i) => <Txt key={i} x={34} y={100 + i * 70} size={68} anchor="start">{l}</Txt>)}<Ink d={`M36 ${y - 42} Q${36 + w / 2} ${y - 54} ${34 + w} ${y - 44}`} stroke={C.hot} w={7} /><Txt x={36} y={y} size={24} anchor="start">{sub}</Txt></>; };

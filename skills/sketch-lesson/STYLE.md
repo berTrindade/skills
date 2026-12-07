@@ -1,6 +1,6 @@
 # Sketch style
 
-Colours and fonts live only in `engine/src/sketch.tsx` (`C`, `HAND`, `MONO`). The player page repeats them at the end of `template/video.html`.
+Colours and fonts live only in `engine/src/sketch.tsx` (`C`, `HAND`, `MONO`). `player.html` repeats them at the top.
 
 ## Look
 - One pen on off-white paper. Ink, paper, and one orange. No other colour, no shadow, no gradient.
@@ -19,24 +19,26 @@ Colours and fonts live only in `engine/src/sketch.tsx` (`C`, `HAND`, `MONO`). Th
 - Replay the fix in the same staging as the failure, so the difference is the only thing that moved.
 
 ## Time
-- Every cue comes from speech: `at('phrase')`, or a line's anchor `a.b1`. Nothing appears before its word.
+- The voice leads. Above each drawing, `on = cues('Scene name')` finds the scene and `on('a phrase')` is the second it is said. Look cues up there, never inside the drawing. Nothing appears before its words.
+- Numbers are the least exact cue. Use the words just before them.
 - Things are drawn and erased by the pen. Nothing pops, slides in or fades.
-- Every 2-4 seconds something acts: an arm, a balloon, a row being written. The wobble, breathing and blinking run alone, but they don't count as action.
+- Every 2-4 seconds somebody does something: an arm, a balloon, a row being written. Breathing, blinking and the wobble don't count.
 - `talk` windows open the mouth, and the voice moves it. Give one to whoever the narrator is speaking for, never to two people at once.
+- The camera moves in the second of silence between scenes. A scene's first drawing can start with its first word.
 
 ## Layout (640×360 units per scene)
 - Caption at the top left. People stand on `BASE` (320), name tags at y 336. At scale 1.25 a head's top is y 155 and a raised hand is 46 to the side at y 160.
 - Balloons go between y 60 and y 150, with the tail ending just above the speaker's head.
 - Balloons and rings never cover a face, a hand, or a number the viewer still needs.
 - A fallen person needs lifting: `base={320 - 24 * down}`.
-- If the last row of the sheet has a free slot, put the `Title` there with `skip: true`, so it only shows in the zoom-out.
+- The sheet lays itself out, with the title card first.
 
-## Checklist (every strip, before render)
-1. Anything visible before its word?
-2. A balloon, ring or prop covering a face, a hand or a live number?
-3. A tail pointing at the wrong speaker?
-4. Do the numbers on every prop agree with the narration at that second?
-5. A stretch over ~4 s where nobody acts, or an empty scene waiting for the pen for over 1 s?
-6. A character or prop without a name tag the first time it appears in a scene?
+## Ask every page of `sketch check`
+1. Does anything show up before the narrator gets to it?
+2. Does a balloon, ring or prop cover a face, a hand or a number the viewer needs?
+3. Does every tail point at the person speaking?
+4. Do the numbers on every prop match the story at that second?
+5. Does anyone stand around for more than 4 seconds, or is the paper empty for more than 1?
+6. Does everyone have a name tag in every scene?
 7. Is orange only on what matters right now?
-8. Does the last frame, the whole sheet, read in order on its own?
+8. Last page: can you follow the whole story from the sheet alone? It is also the player, so each scene should look like a place to click.

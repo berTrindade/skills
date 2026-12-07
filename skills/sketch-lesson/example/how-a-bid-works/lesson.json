@@ -1,0 +1,69 @@
+{"title": "How a bid works", "sub": "drawn with one pen", "lang": "en",
+ "trouble": "Ana and Ben both read $100 from one notebook, and the lower bid is written over the higher one.",
+ "cast": [
+  {"who": "Ana and Ben", "is": "two bidders", "wants": "the same lot"},
+  {"who": "a referee in a top hat", "is": "the bidding service", "wants": "one true price"},
+  {"who": "a notebook", "is": "the database", "wants": "nothing, it only remembers"},
+  {"who": "a mail carrier", "is": "the outbox job", "wants": "every bid delivered"},
+  {"who": "a watchman", "is": "the polling job", "wants": "to close on time"}],
+ "scenes": [
+  {"name": "Sunday evening", "say": [
+    "It's Sunday evening, and one lot on an auction site closes at eight.",
+    "A lot is one thing for sale. This one stands at a hundred dollars.",
+    "Thousands of people are watching it. A handful are bidding."]},
+  {"name": "The plainest design", "say": [
+    "The plainest design is one bidding service and one table, with a row per lot.",
+    "A bid comes in. The service reads the high bid, checks the new one is higher, and writes it back."]},
+  {"name": "The same millisecond", "say": [
+    "Now two people bid in the same millisecond. Ana bids a hundred and twenty. Ben bids a hundred and ten.",
+    "Both requests read the row. Both see a hundred.",
+    "Both decide they're higher."]},
+  {"name": "Two writes", "say": [
+    "Ana's write lands first. A hundred and twenty. Then Ben's lands on top. A hundred and ten.",
+    "The lot now shows a hundred and ten. And Ana was told she was winning."]},
+  {"name": "A lost update", "say": [
+    "This is a lost update. Two writes, each built on a price that was already old.",
+    "And it's the one failure the business said it can't take. A winner it has to un-win."]},
+  {"name": "Fix 1: one owner", "say": [
+    "So the fix has two parts.",
+    "First, one owner. Only the bidding service says what the price is. No page keeps its own copy."]},
+  {"name": "Fix 2: one step", "say": [
+    "Second, the check and the write become one step.",
+    "Instead of read, think, write back, the service sends one conditional update.",
+    "Set the high bid to a hundred and twenty. But only if the lot is open, the high bid is still lower, and the closing time hasn't passed.",
+    "The database checks and writes in one go."]},
+  {"name": "Take two", "say": [
+    "Run the race again.",
+    "Ana's update arrives first. A hundred is lower than a hundred and twenty, so it goes through.",
+    "Ben's update is checked against the price that was just written. A hundred and twenty is not lower than a hundred and ten.",
+    "Zero rows updated. Ben hears right away that he lost.",
+    0.7,
+    "Nobody was told a lie. And nothing held a lock while the service was thinking."]},
+  {"name": "A last-second bid", "say": [
+    "Now the clock. Ben tries again with a hundred and thirty, at seven fifty-nine and fifty-eight seconds.",
+    "The auction team has a rule. A bid in the last two minutes extends the lot by two minutes."]},
+  {"name": "One more line", "say": [
+    "That rule goes inside the same update. The closing time becomes the later of the old one, and now plus two minutes.",
+    "So the lot now closes at eight oh one and fifty-eight.",
+    0.7,
+    "And now means the database's clock, read when the update arrives. A bid that gets there after the close is late, and the update turns it away."]},
+  {"name": "One bid, three rows", "say": [
+    "One accepted bid writes three rows, in one transaction.",
+    "The lot's new price.",
+    "A row in the bids table, the bid exactly as it was placed. Rows there are only added, never changed, because sellers have faked bids before.",
+    0.7,
+    "And a row in the outbox, a message waiting to go out."]},
+  {"name": "The mail round", "say": [
+    "A background job reads the outbox. It sends each bid to capture, track and analytics, and updates the cache the watchers read.",
+    "If the job crashes, it finds the unsent rows when it starts again. No bid is lost between saving it and sending it. That's a transactional outbox."]},
+  {"name": "Live prices", "say": [
+    "The new price is also pushed straight to the open pages. A missed push only leaves a watcher one price behind."]},
+  {"name": "Time's up", "say": [
+    "At eight oh one and fifty-eight, a polling job inside the bidding service sees the time has passed, and closes the lot.",
+    "Only then is the reserve checked, the lowest price the seller will take. Ben's hundred and thirty clears it, and he wins."]},
+  {"name": "Curtain call", "say": [
+    "And that's the cast.",
+    "The referee is the bidding service. One owner for the price.",
+    "The notebook is the database. One write that checks, extends and records.",
+    "And the mail carrier is the outbox job. No bid gets lost on the way."]}
+]}
