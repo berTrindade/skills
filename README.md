@@ -6,9 +6,9 @@ Claude Code skills I made and use.
 
 Turns a topic, a link, a PDF or some code into a narrated video of about 4 minutes. Characters act out the idea, and everything is drawn live by one pen.
 
-[![Ana says "I'm winning!" while the notebook already shows Ben's lower bid, then the words "lost update" are drawn](docs/sketch-lesson.gif)](docs/sketch-lesson.mp4)
+[![Ana says "I'm winning!" while the notebook already shows Ben's lower bid, then the words "lost update" are drawn](docs/sketch-lesson.gif)](https://cdn.jsdelivr.net/gh/berTrindade/skills@main/docs/sketch-lesson.mp4)
 
-**[Watch 30 seconds with sound](docs/sketch-lesson.mp4).** Two people bid in the same millisecond, and the lower bid overwrites the higher one.
+**[Watch 30 seconds with sound](https://cdn.jsdelivr.net/gh/berTrindade/skills@main/docs/sketch-lesson.mp4).** Two people bid in the same millisecond, and the lower bid overwrites the higher one.
 
 ### Install
 
