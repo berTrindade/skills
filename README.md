@@ -29,8 +29,8 @@ Hand it an issue and it takes the task to a pull request, in any repository. It 
 
 ```mermaid
 flowchart TD
-  subgraph intake["Intake"]
-    S0["0. Learn the project's rules"] --> S1["1. Intake: issue, sentence, PR or error"]
+  subgraph intake["Start"]
+    S0["Learn the project's rules"] --> S1["1. Intake: issue, sentence, PR or error"]
     S1 --> S2["2. Triage and set the risk"]
   end
   subgraph before["Before the code"]
@@ -48,8 +48,9 @@ flowchart TD
     S11["11. Draft PR with evidence"] --> S12["12. Fresh multi-model review, up to 3 rounds"]
   end
   subgraph ship["Merge and after"]
-    S13{{"13. Verify the exact commit, merge by risk"}} --> S14["14. Watch the deploy"]
+    S13{{"13. Verify the exact commit, merge by risk"}} -- merged --> S14["14. Watch the deploy"]
     S14 --> S15["15. Repeated mistakes become checks"]
+    S13 -- waits for a person --> S15
   end
   S2 --> S3
   S5 --> S6
@@ -69,12 +70,12 @@ flowchart TD
 
 Hexagons are where a person can step in: approving the spec for medium or high risk, and the merge. Arrows going back are the loops.
 
-1. **Before any code:** it learns your repo's rules, sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
+1. **Before any code:** it first learns your repo's rules, then sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
 2. **The code:** it asks whether the code needs to exist at all. Then it writes failing tests first and passes your done gate.
 3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
 4. **The review:** it opens the PR with evidence and runs up to three rounds of fresh review on more than one model. A finding counts only with a run that proves it, and a second agent checks every dismissal.
 5. **The merge:** a verifier that wrote none of the code checks the exact commit. A person merges, unless your project lets low-risk work merge on its own with `merge: low`.
-6. **Afterwards:** it watches the deploy and turns repeated mistakes into checks. `watch` mode turns production errors into issues.
+6. **Afterwards:** it turns repeated mistakes into checks. Run it again with the merged PR's link and it watches the deploy. `watch` mode turns production errors into issues.
 
 It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from Matt Pocock's skills, Ponytail, qualiow, pstack, and the software factories of StrongDM and Warp, credited in the skill.
 
