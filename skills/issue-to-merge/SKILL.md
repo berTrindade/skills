@@ -72,12 +72,13 @@ The work lives in an issue, and the same number carries it from start to finish.
 comes as one of these:
 
 - **An issue number:** read it with its comments, open or closed. Find its PRs: the ones
-  that close it, then any whose body or branch names it. One open PR: continue it. Read
-  its spec from the body, read the comments on both the issue and the PR, start a new log
-  folder and resume at stage 12. One merged PR: resume at stage 14. Several open PRs,
-  such as the slices of stage 5: stop and ask which one. PRs closed without a merge are
-  history, not work to continue: start fresh and link them. A closed issue with no merged
-  PR: stop and ask whether it is still wanted.
+  that close it, then any whose body or branch names it. Continue only a PR this skill
+  opened, one with the collapsed `Spec` section of stage 11, and ask before touching any
+  other. Open PRs come first. One: continue it. Read its spec from the body, read the
+  comments on both the issue and the PR, start a new log folder and resume at stage 12.
+  Several: stop and ask which one. With no open PR and a merged one, resume at stage 14.
+  PRs closed without a merge are history, not work to continue: start fresh and link
+  them. A closed issue with no merged PR: stop and ask whether it is still wanted.
 - **A PR number:** find the issue it closes and continue as above. A PR that closes no
   issue is the one exception: its body holds the spec, and its gates and questions go on
   the PR.
@@ -112,12 +113,13 @@ replies under it, and run `write-spec` again only if a `[GAP]` is still unanswer
 from someone with write access to the repository, answering the gaps or saying go, is
 the approval.
 
-Otherwise run the `write-spec` skill on the issue with `return` and `post`. It asks the code
-first, then writes the goal, checkable acceptance criteria, what is out of scope, and the
-unknowns as `[GAP]` or `[ASSUMPTION]`.
+Otherwise run the `write-spec` skill with `return`, and with `post` when there is an issue.
+Without one, the spec goes in the reply. It asks the code first, then writes the goal,
+checkable acceptance criteria, what is out of scope, and the unknowns as `[GAP]` or
+`[ASSUMPTION]`.
 
 **Gate.** For medium or high risk, or any `[GAP]`, stop until a person approves the spec
-on the issue. Low risk with only assumptions goes
+on the issue, or in the reply when there is none. Low risk with only assumptions goes
 on, and the PR lists them. A task too vague for checkable criteria stops here with the
 questions `write-spec` returned.
 
@@ -229,9 +231,10 @@ round becomes a finding for stage 12, which fixes it or lists it as open.
 ## 11. PR with evidence
 
 Push and open the PR as a draft, in the project's PR format and with its PR skill. Either
-way, put `Closes #<issue>` in the body, so a later run finds the PR from the issue, and add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the end,
-under a collapsed `Spec` section. A resumed run reads it from there. If the project has
-no PR format, use this body:
+way, put `Closes #<issue>` in the body when there is an issue, so a later run finds the PR
+from it. Add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the
+end, under a collapsed `Spec` section. A resumed run reads it from there. If the project
+has no PR format, use this body:
 
 - **Size:** files, lines added and removed, what is mechanical. **Reading order:** the
   one to three places where the risk is.
