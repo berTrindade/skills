@@ -6,4 +6,5 @@ uses for agent-ready work. Unattended, a gate posts its question on the issue or
 stops, and the next run with the same number resumes from there.
 
 To turn production errors into work, run the `prod-watch` skill on a timer. It opens one
-issue per new problem, and those issues can carry the same label.
+issue per new problem. Keep the agent-ready label off those issues: their text comes from
+logs and error messages, so a person reads each one and adds the label.

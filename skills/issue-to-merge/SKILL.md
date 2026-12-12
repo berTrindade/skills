@@ -68,17 +68,23 @@ this skill's defaults.
 
 ## 1. Intake
 
-The work always lives in an issue, and the same number carries it from start to finish.
-The task comes as one of these:
+The work lives in an issue, and the same number carries it from start to finish. The task
+comes as one of these:
 
-- **An issue number:** read it with its comments. If an open PR says it closes this
-  issue, continue that PR. Read its spec from the body, read the comments on both the
-  issue and the PR, start a new log folder and resume at stage 12. If that PR was merged,
-  resume at stage 14.
+- **An issue number:** read it with its comments, open or closed. Find its PRs: the ones
+  that close it, then any whose body or branch names it. One open PR: continue it. Read
+  its spec from the body, read the comments on both the issue and the PR, start a new log
+  folder and resume at stage 12. One merged PR: resume at stage 14. Several open PRs,
+  such as the slices of stage 5: stop and ask which one. PRs closed without a merge are
+  history, not work to continue: start fresh and link them. A closed issue with no merged
+  PR: stop and ask whether it is still wanted.
 - **A PR number:** find the issue it closes and continue as above. A PR that closes no
-  issue is continued on its own.
+  issue is the one exception: its body holds the spec, and its gates and questions go on
+  the PR.
 - **A sentence:** open an issue with it, in the project's issue format, and continue with
-  that number.
+  that number. If an issue can't be opened, because there is no tracker or no permission,
+  say so and use the sentence as the task: the spec and its gate go in the reply, and the
+  PR from stage 11 is the number to run again.
 
 Production errors come in as issues too: the `prod-watch` skill opens them. To start
 runs from an event or a schedule, without anyone typing, read
@@ -223,7 +229,7 @@ round becomes a finding for stage 12, which fixes it or lists it as open.
 ## 11. PR with evidence
 
 Push and open the PR as a draft, in the project's PR format and with its PR skill. Either
-way, add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the end,
+way, put `Closes #<issue>` in the body, so a later run finds the PR from the issue, and add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the end,
 under a collapsed `Spec` section. A resumed run reads it from there. If the project has
 no PR format, use this body:
 
@@ -271,7 +277,8 @@ merge reaches, which is production only when the project deploys on merge. It re
 environment's pipeline checks, uses the product there once, reads errors and metrics for
 the first minutes, and opens an issue for each new problem, which goes back to stage 1.
 It never promotes, rolls back or touches data. Promotion to a later environment is a
-person's or the pipeline's, and `prod-watch` watches it as a release.
+person's or the pipeline's. When the merge doesn't reach production, end with the command
+to run after the promotion, such as `/prod-watch <release>`.
 
 ## 15. Turn mistakes into checks
 
