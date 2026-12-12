@@ -33,7 +33,7 @@ Issue #42: "Admins need to export orders as CSV."
 |---|---|
 | Rules | It reads `AGENTS.md`, CI and the PR template. The done gate is `npm run check`, and `merge: low` is on. |
 | 1-2 | It reads #42 and finds no duplicate. The task is a feature at medium risk: a new route that reads orders but doesn't write them. |
-| 3 | It answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
+| 3 | `/spec` answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
 | You | You reply on #42: "include refunds, as a negative total". You run `/issue-to-merge 42` again. |
 | 4 | Another model writes five scenarios from the spec alone, such as "an admin exports an empty month". It returns only the path and the count. |
 | 5 | Skipped. The route follows the existing `/orders` pattern and crosses no boundary. |
@@ -41,12 +41,12 @@ Issue #42: "Admins need to export orders as CSV."
 | 7 | One `test:` commit with four failing tests, then the route in two small commits. |
 | 8 | `npm run check` passes, and so does a clean rerun. |
 | 9 | Three explorers try it: a new admin in the browser, a finance lead, and a script calling the API. The script reports that a customer name with a comma breaks the columns, and one scenario fails the same way. |
-| 10 | A judge on another model reproduces the comma bug and confirms it. You get a failing test, then a fix. The second round finds nothing new. |
+| 10 | `/bug-judge` sends a judge on another model, which reproduces the comma bug and confirms it. You get a failing test, then a fix. The second round finds nothing new. |
 | 11 | A draft PR with the spec collapsed at the end, test output before and after, and a sample CSV. |
-| 12 | Round 1: the adversary proves a 500 error on a month with 50,000 orders by running a script. Fixed by streaming the response. The spec reviewer flags a sort order nobody asked for, and it is dismissed with the issue comment as evidence. A second agent agrees with the dismissal. Round 2 finds nothing. |
+| 12 | `/proven-review`, round 1: the adversary proves a 500 error on a month with 50,000 orders by running a script. Fixed by streaming the response. The spec reviewer flags a sort order nobody asked for, and it is dismissed with the issue comment as evidence. A second agent agrees with the dismissal. Round 2 finds nothing. |
 | 13 | A fresh verifier checks out the head commit and returns PASS. The risk is medium, so the run stops. It also does stage 15 now and opens one issue: "lint: forbid manual CSV joins". The PR is ready for you. |
 | You | You read the evidence and the review log, not the whole diff, and merge. |
-| 14 | Optional: `/issue-to-merge <PR link>` watches the deploy, calls the production endpoint once as a read-only explorer, and checks the error tracker for ten minutes. |
+| 14 | Optional: `/issue-to-merge <PR link>` runs `/prod-watch`, which follows the deploy, calls the production endpoint once as a read-only explorer, and checks the error tracker for ten minutes. |
 
 You spent about five minutes over the whole task: one answer on the issue and one merge.
 
@@ -61,10 +61,10 @@ it merges on its own. The final reply names the merged commit.
 
 ## Production errors
 
-Run on a schedule, watch mode reads the error tracker the project names:
+Run on a schedule, `/prod-watch` reads the error tracker the project names. `/issue-to-merge watch` does the same:
 
 ```txt
-/issue-to-merge watch
+/prod-watch since: 24h
 ```
 
 Suppose it finds "TypeError in GET /orders/export since 14:02". It searches the open

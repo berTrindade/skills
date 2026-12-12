@@ -15,7 +15,7 @@ Or, in Claude Code, install them as a plugin:
 /plugin install bernardo@bertrindade
 ```
 
-Pick one. As a plugin, the commands are `/bernardo:sketch-lesson` and `/bernardo:issue-to-merge`.
+Pick one. As a plugin, each command takes the `bernardo:` prefix, such as `/bernardo:issue-to-merge`.
 
 ## [`issue-to-merge`](skills/issue-to-merge)
 
@@ -34,7 +34,7 @@ flowchart TD
     S1 --> S2["2. Triage and set the risk"]
   end
   subgraph before["Before the code"]
-    S3{{"3. Interrogate and write the spec"}} --> S4["4. Hidden scenarios, written blind"]
+    S3{{"3. Spec, with /spec"}} --> S4["4. Hidden scenarios, written blind"]
     S4 --> S5["5. Design and tickets, across boundaries only"]
   end
   subgraph code["The code"]
@@ -42,13 +42,13 @@ flowchart TD
   end
   subgraph proof["The proof"]
     S8["8. The done gate, twice"] --> S9["9. Three explorers use the product"]
-    S9 --> S10["10. A judge tries to disprove each bug"]
+    S9 --> S10["10. Judge each bug, with /bug-judge"]
   end
   subgraph review["The review"]
-    S11["11. Draft PR with evidence"] --> S12["12. Fresh multi-model review, up to 3 rounds"]
+    S11["11. Draft PR with evidence"] --> S12["12. Review rounds, with /proven-review"]
   end
   subgraph ship["Merge and after"]
-    S13{{"13. Verify the exact commit, merge by risk"}} -- merged --> S14["14. Watch the deploy"]
+    S13{{"13. Verify the exact commit, merge by risk"}} -- merged --> S14["14. Watch the deploy, with /prod-watch"]
     S14 --> S15["15. Repeated mistakes become checks"]
     S13 -- waits for a person --> S15
   end
@@ -63,7 +63,7 @@ flowchart TD
   S13 -- issues found --> S12
   S14 -- new problem --> S1
   S15 -- one issue per check --> S1
-  W["watch mode: production errors"] --> S1
+  W["/prod-watch on a schedule"] --> S1
   classDef person fill:#fbece5,stroke:#b4441c,color:#14161a
   class S3,S13 person
 ```
@@ -80,6 +80,17 @@ Hexagons are where a person can step in: approving the spec for medium or high r
 It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from Matt Pocock's skills, Ponytail, qualiow, pstack, and the software factories of StrongDM and Warp, credited in the skill.
 
 [See it in a project](docs/issue-to-merge-example.md): one setting in `AGENTS.md`, a medium-risk feature, a low-risk fix that merges itself, and production errors turned into issues.
+
+### The parts, on their own
+
+Four of the stages are skills you can also run alone. `issue-to-merge` calls them in order.
+
+| Skill | What it does alone | Example |
+|---|---|---|
+| [`spec`](skills/spec) | Turns a vague task into goal, checkable criteria, scope and marked unknowns, after asking the code first | `/spec 42` |
+| [`bug-judge`](skills/bug-judge) | Has a judge on another model try to disprove each reported bug before anyone fixes it | `/bug-judge #88 https://staging.example.com` |
+| [`proven-review`](skills/proven-review) | Reviews a PR in fresh multi-model rounds where only proven findings count, fixing between rounds or only reporting | `/proven-review 17 report` |
+| [`prod-watch`](skills/prod-watch) | Follows a deploy, or reads production errors on a schedule, and opens one issue per new problem | `/prod-watch since: 24h` |
 
 ## [`sketch-lesson`](skills/sketch-lesson)
 
