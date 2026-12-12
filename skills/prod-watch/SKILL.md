@@ -46,7 +46,8 @@ Given a merged PR or commit, watch the first environment the merge reaches. Give
 release, a tag or a deploy, watch the environment it went to, and list the PRs it holds
 since the previous tag or deploy to that environment, or every commit when it is the
 first. Say which of its commits never passed the earlier environment's checks, and mark
-a commit "unknown" when no checks were recorded for it.
+a commit "unknown" when no checks were recorded for it. If a later deploy has already
+replaced this one, say so, and read only the window it was live.
 
 1. **Follow the deploy** until it reports done or failed. If it rolls out in stages,
    follow each stage.
@@ -55,14 +56,18 @@ a commit "unknown" when no checks were recorded for it.
    issue, after searching for an existing proposal for that environment.
 3. **Use it once.** Go through the changed flows as a user would. In production, and
    wherever the project doesn't allow writes, use reads only: no sign-ups, purchases or
-   writes.
+   writes, and block the analytics and telemetry the page sends, wherever it sends them,
+   so the visit isn't counted as a user's.
 4. **Watch the first minutes.** Read errors and metrics for ten minutes, or the window
-   the project names. Compare against the same window before the deploy.
+   the project names. Compare against the same window before the deploy. Keep only what
+   came from this environment's deploys: a platform may return the errors of every
+   environment, previews included.
 
 ## 2b. On a schedule
 
 When given nothing, or `since: <time>`, read production's errors, logs and metrics since
-then, or those of the environments the `prod-watch` section names. Without
+then, or those of the environments the `prod-watch` section names, filtered to those
+environments' deploys. Without
 a time, start from the creation time of the newest issue with the `prod-watch` label or
 marker, or from the last 24 hours when there is none. A schedule that runs less often
 than daily should pass `since:`.
