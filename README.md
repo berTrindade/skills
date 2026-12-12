@@ -27,6 +27,48 @@ Hand it an issue and it takes the task to a pull request, in any repository. It 
 /issue-to-merge watch
 ```
 
+```mermaid
+flowchart TD
+  subgraph intake["Intake"]
+    S0["0. Learn the project's rules"] --> S1["1. Intake: issue, sentence, PR or error"]
+    S1 --> S2["2. Triage and set the risk"]
+  end
+  subgraph before["Before the code"]
+    S3{{"3. Interrogate and write the spec"}} --> S4["4. Hidden scenarios, written blind"]
+    S4 --> S5["5. Design and tickets, across boundaries only"]
+  end
+  subgraph code["The code"]
+    S6["6. The ladder: does it need to exist?"] --> S7["7. Failing tests first, then code"]
+  end
+  subgraph proof["The proof"]
+    S8["8. The done gate, twice"] --> S9["9. Three explorers use the product"]
+    S9 --> S10["10. A judge tries to disprove each bug"]
+  end
+  subgraph review["The review"]
+    S11["11. Draft PR with evidence"] --> S12["12. Fresh multi-model review, up to 3 rounds"]
+  end
+  subgraph ship["Merge and after"]
+    S13{{"13. Verify the exact commit, merge by risk"}} --> S14["14. Watch the deploy"]
+    S14 --> S15["15. Repeated mistakes become checks"]
+  end
+  S2 --> S3
+  S5 --> S6
+  S7 --> S8
+  S8 -- fails --> S7
+  S10 -- fix, test first --> S8
+  S10 --> S11
+  S12 -- fix and push --> S8
+  S12 --> S13
+  S13 -- issues found --> S12
+  S14 -- new problem --> S1
+  S15 -- one issue per check --> S1
+  W["watch mode: production errors"] --> S1
+  classDef person fill:#fbece5,stroke:#b4441c,color:#14161a
+  class S3,S13 person
+```
+
+Hexagons are where a person can step in: approving the spec for medium or high risk, and the merge. Arrows going back are the loops.
+
 1. **Before any code:** it learns your repo's rules, sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
 2. **The code:** it asks whether the code needs to exist at all. Then it writes failing tests first and passes your done gate.
 3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
