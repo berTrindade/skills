@@ -2,6 +2,40 @@
 
 Claude Code skills I made and use.
 
+## Install
+
+```sh
+npx skills add berTrindade/skills
+```
+
+Or, in Claude Code, install them as a plugin:
+
+```txt
+/plugin marketplace add berTrindade/skills
+/plugin install bernardo@bertrindade
+```
+
+Pick one. As a plugin, the commands are `/bernardo:sketch-lesson` and `/bernardo:issue-to-merge`.
+
+## [`issue-to-merge`](skills/issue-to-merge)
+
+Hand it an issue and it takes the task to a pull request, in any repository. It moves through fifteen stages, and each one has to prove what it did before the next begins. Risk decides where a person steps in.
+
+```txt
+/issue-to-merge 123
+/issue-to-merge add a CSV export to the reports page
+/issue-to-merge watch
+```
+
+1. **Before any code:** it learns your repo's rules, sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
+2. **The code:** it asks whether the code needs to exist at all. Then it writes failing tests first and passes your done gate.
+3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
+4. **The review:** it opens the PR with evidence and runs up to three rounds of fresh review on more than one model. A finding counts only with a run that proves it, and a second agent checks every dismissal.
+5. **The merge:** a verifier that wrote none of the code checks the exact commit. A person merges, unless your project lets low-risk work merge on its own with `merge: low`.
+6. **Afterwards:** it watches the deploy and turns repeated mistakes into checks. `watch` mode turns production errors into issues.
+
+It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from Matt Pocock's skills, Ponytail, qualiow, pstack, and the software factories of StrongDM and Warp, credited in the skill.
+
 ## [`sketch-lesson`](skills/sketch-lesson)
 
 Learn how something works from a cast of hand-drawn characters. A database is a notebook, a service is a referee in a top hat, and the story is what goes wrong between them. You get a narrated film of 2 to 4 minutes, drawn live by one pen.
@@ -12,24 +46,9 @@ The finished drawing is also the player: click any scene to watch it.
 
 **[Watch 30 seconds with sound](https://cdn.jsdelivr.net/gh/berTrindade/skills@main/docs/sketch-lesson.mp4).** Two people bid in the same millisecond, and the lower bid overwrites the higher one.
 
-### Install
-
-```sh
-npx skills add berTrindade/skills
-```
-
-Or, in Claude Code, install it as a plugin:
-
-```txt
-/plugin marketplace add berTrindade/skills
-/plugin install bernardo@bertrindade
-```
-
-Pick one. As a plugin, the command is `/bernardo:sketch-lesson`.
+### Use
 
 You need Node 18 or newer, ffmpeg and [uv](https://docs.astral.sh/uv/). The first run downloads the voice and the video tools.
-
-### Use
 
 ```txt
 /sketch-lesson what is a race condition

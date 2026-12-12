@@ -1,8 +1,8 @@
 {
   "name": "bernardo",
-  "description": "Learn how things work from a cast of hand-drawn characters, in a short narrated film.",
+  "description": "Take an issue to a proven, merge-ready pull request in any repository, and learn how things work from hand-drawn narrated films.",
   "author": {"name": "Bernardo T. Abreu", "url": "https://github.com/berTrindade"},
   "repository": "https://github.com/berTrindade/skills",
   "license": "MIT",
-  "keywords": ["video", "explainer", "animation", "learning", "remotion"]
+  "keywords": ["video", "explainer", "animation", "learning", "remotion", "workflow", "pull-request", "code-review", "testing", "agents"]
 }
