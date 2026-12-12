@@ -79,6 +79,8 @@ Hexagons are where a person can step in: approving the spec for medium or high r
 
 It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from Matt Pocock's skills, Ponytail, qualiow, pstack, and the software factories of StrongDM and Warp, credited in the skill.
 
+[See it in a project](docs/issue-to-merge-example.md): one setting in `AGENTS.md`, a medium-risk feature, a low-risk fix that merges itself, and production errors turned into issues.
+
 ## [`sketch-lesson`](skills/sketch-lesson)
 
 Learn how something works from a cast of hand-drawn characters. A database is a notebook, a service is a referee in a top hat, and the story is what goes wrong between them. You get a narrated film of 2 to 4 minutes, drawn live by one pen.
