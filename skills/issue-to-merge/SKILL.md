@@ -2,7 +2,7 @@
 name: issue-to-merge
 description: Takes one issue or task to a proven, merge-ready pull request in any repository, in fifteen stages gated by risk.
 disable-model-invocation: true
-argument-hint: "[issue number | PR link | task in one sentence | watch]"
+argument-hint: "[issue or PR number | task in one sentence]"
 ---
 
 # Issue to merge
@@ -68,17 +68,26 @@ this skill's defaults.
 
 ## 1. Intake
 
-The task comes as one of these:
+The work lives in an issue, and the same number carries it from start to finish. The task
+comes as one of these:
 
-- **An issue number:** read it with its comments.
-- **A sentence:** use it as the task. Don't open an issue for it.
-- **A PR link:** continue that PR. Read its spec from the body and start a new log
-  folder. If it is still open, resume at stage 12. If it was merged, resume at stage 14.
-- **An error or alert:** search open issues for the same problem first. Then treat it as
-  an issue.
-- **`watch`:** run the `prod-watch` skill on its schedule form instead of the stages.
+- **An issue number:** read it with its comments, open or closed. Find its PRs: the ones
+  that close it, then any whose body or branch names it. One open PR: continue it. Read
+  its spec from the body, read the comments on both the issue and the PR, start a new log
+  folder and resume at stage 12. One merged PR: resume at stage 14. Several open PRs,
+  such as the slices of stage 5: stop and ask which one. PRs closed without a merge are
+  history, not work to continue: start fresh and link them. A closed issue with no merged
+  PR: stop and ask whether it is still wanted.
+- **A PR number:** find the issue it closes and continue as above. A PR that closes no
+  issue is the one exception: its body holds the spec, and its gates and questions go on
+  the PR.
+- **A sentence:** open an issue with it, in the project's issue format, and continue with
+  that number. If an issue can't be opened, because there is no tracker or no permission,
+  say so and use the sentence as the task: the spec and its gate go in the reply, and the
+  PR from stage 11 is the number to run again.
 
-To start runs from an event or a schedule, without anyone typing, read
+Production errors come in as issues too: the `prod-watch` skill opens them. To start
+runs from an event or a schedule, without anyone typing, read
 [reference/unattended.md](reference/unattended.md).
 
 ## 2. Triage and risk
@@ -103,12 +112,12 @@ replies under it, and run `write-spec` again only if a `[GAP]` is still unanswer
 from someone with write access to the repository, answering the gaps or saying go, is
 the approval.
 
-Otherwise run the `write-spec` skill on the task with `return`, and with `post` when there is
-an issue. It asks the code first, then writes the goal, checkable acceptance criteria, what is out of scope, and
-the unknowns as `[GAP]` or `[ASSUMPTION]`.
+Otherwise run the `write-spec` skill on the issue with `return` and `post`. It asks the code
+first, then writes the goal, checkable acceptance criteria, what is out of scope, and the
+unknowns as `[GAP]` or `[ASSUMPTION]`.
 
 **Gate.** For medium or high risk, or any `[GAP]`, stop until a person approves the spec
-on the issue, or in the reply for a sentence task. Low risk with only assumptions goes
+on the issue. Low risk with only assumptions goes
 on, and the PR lists them. A task too vague for checkable criteria stops here with the
 questions `write-spec` returned.
 
@@ -220,7 +229,7 @@ round becomes a finding for stage 12, which fixes it or lists it as open.
 ## 11. PR with evidence
 
 Push and open the PR as a draft, in the project's PR format and with its PR skill. Either
-way, add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the end,
+way, put `Closes #<issue>` in the body, so a later run finds the PR from the issue, and add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the end,
 under a collapsed `Spec` section. A resumed run reads it from there. If the project has
 no PR format, use this body:
 
@@ -258,14 +267,18 @@ not merely shown nothing failing, and the branch protection allows it. If the pr
 skips draft PRs, mark the PR ready first and wait for it. Use the project's merge method. Otherwise run stage 15, then stop here. A
 person reads the evidence, not the whole diff, and merges. End with the PR link, the
 risk, the rounds, the verified commit, the issues stage 15 opened and the open questions.
-After the merge, `/issue-to-merge <PR link>` picks up at stage 14.
+After the merge, `/issue-to-merge` with the same number picks up at stage 14.
 
 ## 14. Watch the deploy
 
-When this run merged, or when a person runs the skill again with the merged PR's link,
-run the `prod-watch` skill with the merged commit. It follows the deploy, uses the live
-product read-only, reads errors and metrics for the first minutes, and opens an issue
-for each new problem, which goes back to stage 1. It never rolls back or touches data.
+When this run merged, or when a person runs the skill again after the merge, run the
+`prod-watch` skill with the merged PR. It follows the deploy to the first environment the
+merge reaches, which is production only when the project deploys on merge. It reads that
+environment's pipeline checks, uses the product there once, reads errors and metrics for
+the first minutes, and opens an issue for each new problem, which goes back to stage 1.
+It never promotes, rolls back or touches data. Promotion to a later environment is a
+person's or the pipeline's. When the merge doesn't reach production, end with the command
+to run after the promotion, such as `/prod-watch <release>`.
 
 ## 15. Turn mistakes into checks
 

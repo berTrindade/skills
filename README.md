@@ -24,13 +24,14 @@ Hand it an issue and it takes the task to a pull request, in any repository. It 
 ```txt
 /issue-to-merge 123
 /issue-to-merge add a CSV export to the reports page
-/issue-to-merge watch
 ```
+
+A sentence becomes an issue first. Run it again with the same number, the issue's or its PR's, and it picks up where it stopped.
 
 ```mermaid
 flowchart TD
   subgraph intake["Start"]
-    S0["Learn the project's rules"] --> S1["1. Intake: issue, sentence, PR or error"]
+    S0["Learn the project's rules"] --> S1["1. Intake: an issue, or a sentence that becomes one"]
     S1 --> S2["2. Triage and set the risk"]
   end
   subgraph before["Before the code"]
@@ -75,7 +76,7 @@ Hexagons are where a person can step in: approving the spec for medium or high r
 3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
 4. **The review:** it opens the PR with evidence and runs up to three rounds of fresh review on more than one model. A finding counts only with a run that proves it, and a second agent checks every dismissal.
 5. **The merge:** a verifier that wrote none of the code checks the exact commit. A person merges, unless your project lets low-risk work merge on its own with `merge: low`.
-6. **Afterwards:** it turns repeated mistakes into checks. Run it again with the merged PR's link and it watches the deploy. `watch` mode turns production errors into issues.
+6. **Afterwards:** it turns repeated mistakes into checks. Run it again after the merge and it watches the first environment the merge reaches. Promotion to production stays with a person or the pipeline, and `/prod-watch` watches the release and turns production errors into issues.
 
 It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from:
 
@@ -97,7 +98,7 @@ Four of the stages are skills you can also run alone. `issue-to-merge` calls the
 | [`write-spec`](skills/write-spec) | Turns a vague task into goal, checkable criteria, scope and marked unknowns, after asking the code first | `/write-spec 42` |
 | [`bug-judge`](skills/bug-judge) | Has a judge on another model try to disprove each reported bug before anyone fixes it | `/bug-judge #88 https://staging.example.com` |
 | [`proven-review`](skills/proven-review) | Reviews a PR in fresh multi-model rounds where only proven findings count, fixing between rounds or only reporting | `/proven-review 17 report` |
-| [`prod-watch`](skills/prod-watch) | Follows a deploy, or reads production errors on a schedule, and opens one issue per new problem | `/prod-watch since: 24h` |
+| [`prod-watch`](skills/prod-watch) | Follows a merge or a release through its environments, or reads production errors on a schedule, and opens one issue per new problem | `/prod-watch v1.8` |
 
 ## [`sketch-lesson`](skills/sketch-lesson)
 
