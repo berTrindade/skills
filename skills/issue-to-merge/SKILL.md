@@ -2,7 +2,7 @@
 name: issue-to-merge
 description: Takes one issue or task to a proven, merge-ready pull request in any repository, in fifteen stages gated by risk.
 disable-model-invocation: true
-argument-hint: "[issue number | PR link | task in one sentence | watch]"
+argument-hint: "[issue or PR number | task in one sentence]"
 ---
 
 # Issue to merge
@@ -68,17 +68,20 @@ this skill's defaults.
 
 ## 1. Intake
 
+The work always lives in an issue, and the same number carries it from start to finish.
 The task comes as one of these:
 
-- **An issue number:** read it with its comments.
-- **A sentence:** use it as the task. Don't open an issue for it.
-- **A PR link:** continue that PR. Read its spec from the body and start a new log
-  folder. If it is still open, resume at stage 12. If it was merged, resume at stage 14.
-- **An error or alert:** search open issues for the same problem first. Then treat it as
-  an issue.
-- **`watch`:** run the `prod-watch` skill on its schedule form instead of the stages.
+- **An issue number:** read it with its comments. If an open PR says it closes this
+  issue, continue that PR. Read its spec from the body, read the comments on both the
+  issue and the PR, start a new log folder and resume at stage 12. If that PR was merged,
+  resume at stage 14.
+- **A PR number:** find the issue it closes and continue as above. A PR that closes no
+  issue is continued on its own.
+- **A sentence:** open an issue with it, in the project's issue format, and continue with
+  that number.
 
-To start runs from an event or a schedule, without anyone typing, read
+Production errors come in as issues too: the `prod-watch` skill opens them. To start
+runs from an event or a schedule, without anyone typing, read
 [reference/unattended.md](reference/unattended.md).
 
 ## 2. Triage and risk
@@ -103,12 +106,12 @@ replies under it, and run `write-spec` again only if a `[GAP]` is still unanswer
 from someone with write access to the repository, answering the gaps or saying go, is
 the approval.
 
-Otherwise run the `write-spec` skill on the task with `return`, and with `post` when there is
-an issue. It asks the code first, then writes the goal, checkable acceptance criteria, what is out of scope, and
-the unknowns as `[GAP]` or `[ASSUMPTION]`.
+Otherwise run the `write-spec` skill on the issue with `return` and `post`. It asks the code
+first, then writes the goal, checkable acceptance criteria, what is out of scope, and the
+unknowns as `[GAP]` or `[ASSUMPTION]`.
 
 **Gate.** For medium or high risk, or any `[GAP]`, stop until a person approves the spec
-on the issue, or in the reply for a sentence task. Low risk with only assumptions goes
+on the issue. Low risk with only assumptions goes
 on, and the PR lists them. A task too vague for checkable criteria stops here with the
 questions `write-spec` returned.
 
@@ -258,14 +261,17 @@ not merely shown nothing failing, and the branch protection allows it. If the pr
 skips draft PRs, mark the PR ready first and wait for it. Use the project's merge method. Otherwise run stage 15, then stop here. A
 person reads the evidence, not the whole diff, and merges. End with the PR link, the
 risk, the rounds, the verified commit, the issues stage 15 opened and the open questions.
-After the merge, `/issue-to-merge <PR link>` picks up at stage 14.
+After the merge, `/issue-to-merge` with the same number picks up at stage 14.
 
 ## 14. Watch the deploy
 
-When this run merged, or when a person runs the skill again with the merged PR's link,
-run the `prod-watch` skill with the merged commit. It follows the deploy, uses the live
-product read-only, reads errors and metrics for the first minutes, and opens an issue
-for each new problem, which goes back to stage 1. It never rolls back or touches data.
+When this run merged, or when a person runs the skill again after the merge, run the
+`prod-watch` skill with the merged PR. It follows the deploy to the first environment the
+merge reaches, which is production only when the project deploys on merge. It reads that
+environment's pipeline checks, uses the product there once, reads errors and metrics for
+the first minutes, and opens an issue for each new problem, which goes back to stage 1.
+It never promotes, rolls back or touches data. Promotion to a later environment is a
+person's or the pipeline's, and `prod-watch` watches it as a release.
 
 ## 15. Turn mistakes into checks
 
