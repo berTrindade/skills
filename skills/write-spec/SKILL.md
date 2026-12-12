@@ -1,10 +1,10 @@
 ---
-name: spec
-description: Turns a task, an issue, a sentence or a rough plan, into a spec someone can build and check. It first asks the code and docs every question they can answer, then writes the goal in a user's words, acceptance criteria that a command, test or visit can check, what is out of scope, and every unknown left, marked as a gap or an assumption. Use before building anything, for "write a spec for", "what exactly should this do", or when a task is vague. Called by issue-to-merge at stage 3.
+name: write-spec
+description: "Turns a vague task, issue or plan into a checkable spec: goal, acceptance criteria, scope, and unknowns marked as gaps or assumptions, after asking the code first. Use before building, or to spec, scope or clarify a task."
 argument-hint: "[issue number | task in one sentence | path to a plan] [post] [return]"
 ---
 
-# Spec
+# Write spec
 
 A spec says what done means, in a way that can be checked. Write it before the code, so
 the code can't decide it.

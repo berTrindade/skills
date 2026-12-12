@@ -34,7 +34,7 @@ flowchart TD
     S1 --> S2["2. Triage and set the risk"]
   end
   subgraph before["Before the code"]
-    S3{{"3. Spec, with /spec"}} --> S4["4. Hidden scenarios, written blind"]
+    S3{{"3. Spec, with /write-spec"}} --> S4["4. Hidden scenarios, written blind"]
     S4 --> S5["5. Design and tickets, across boundaries only"]
   end
   subgraph code["The code"]
@@ -77,7 +77,14 @@ Hexagons are where a person can step in: approving the spec for medium or high r
 5. **The merge:** a verifier that wrote none of the code checks the exact commit. A person merges, unless your project lets low-risk work merge on its own with `merge: low`.
 6. **Afterwards:** it turns repeated mistakes into checks. Run it again with the merged PR's link and it watches the deploy. `watch` mode turns production errors into issues.
 
-It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from Matt Pocock's skills, Ponytail, qualiow, pstack, and the software factories of StrongDM and Warp, credited in the skill.
+It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from:
+
+- [Matt Pocock's skills](https://github.com/mattpocock/skills): the interrogated plan, specs and tickets, test first, the spec reviewer
+- [Ponytail](https://github.com/DietrichGebert/ponytail): the ladder and the fresh reviewer each round
+- [qualiow](https://github.com/willcoliveira/qualiow-exploratory-testing-skills): the gaps and assumptions in the spec, and the bug judge
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack): proven findings, mixed model panels, the exact-patch verifier, and mistakes turned into checks
+- [StrongDM's software factory](https://factory.strongdm.ai/): hidden scenarios
+- [Warp's software factories](https://www.warp.dev/blog/adopting-the-software-factory-model-crawl-walk-run): risk tiers, and production feeding triage
 
 [See it in a project](docs/issue-to-merge-example.md): one setting in `AGENTS.md`, a medium-risk feature, a low-risk fix that merges itself, and production errors turned into issues.
 
@@ -87,7 +94,7 @@ Four of the stages are skills you can also run alone. `issue-to-merge` calls the
 
 | Skill | What it does alone | Example |
 |---|---|---|
-| [`spec`](skills/spec) | Turns a vague task into goal, checkable criteria, scope and marked unknowns, after asking the code first | `/spec 42` |
+| [`write-spec`](skills/write-spec) | Turns a vague task into goal, checkable criteria, scope and marked unknowns, after asking the code first | `/write-spec 42` |
 | [`bug-judge`](skills/bug-judge) | Has a judge on another model try to disprove each reported bug before anyone fixes it | `/bug-judge #88 https://staging.example.com` |
 | [`proven-review`](skills/proven-review) | Reviews a PR in fresh multi-model rounds where only proven findings count, fixing between rounds or only reporting | `/proven-review 17 report` |
 | [`prod-watch`](skills/prod-watch) | Follows a deploy, or reads production errors on a schedule, and opens one issue per new problem | `/prod-watch since: 24h` |

@@ -1,6 +1,6 @@
 ---
 name: bug-judge
-description: Has an independent judge try to disprove each reported bug before anyone fixes it. Each report becomes a claim card without the reporter's reasoning, and a judge on a different model, with its own browser or client, tries to reproduce and refute it. Returns confirmed, confirmed with changes, refuted or couldn't reproduce, with what it ran. Use for bug reports from exploratory testing, QA, users or issues, for "is this bug real", or "judge these findings". Called by issue-to-merge at stage 10.
+description: Has a judge on another model try to disprove each reported bug before anyone fixes it, and returns a verdict with what it ran. Use for bug reports from testing, QA, users or issues, or to check whether a bug is real.
 argument-hint: "[issue number | path to reports | pasted reports] [where it runs: URL or command]"
 ---
 

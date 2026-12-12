@@ -1,6 +1,6 @@
 ---
 name: proven-review
-description: Reviews a pull request or branch in fresh rounds where only proven findings count. Each round runs the project's required reviewers, a spec reviewer and an adversary on different models, each without the conversation's context. A finding stays only with a run that shows it or the rule it breaks. Each one gets a verdict of fix, dismiss with evidence, or ask, and a second agent checks every dismissal. It fixes and pushes between rounds, up to three, or only reports with "report". Use for "review this PR", "review my branch until it's clean", or before marking a PR ready. Called by issue-to-merge at stage 12.
+description: Reviews a pull request in fresh multi-model rounds where only findings proven by a run count, has every dismissal checked, and fixes between rounds or only reports. Use to review a PR or branch until it is clean.
 argument-hint: "[PR number or link | branch] [report] [rounds: n] [risk: low|medium|high]"
 ---
 

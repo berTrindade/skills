@@ -1,6 +1,6 @@
 ---
 name: prod-watch
-description: Watches production and turns what goes wrong into issues. After a merge, it follows the deploy, uses the live product read-only and reads errors and metrics for the first minutes. On a schedule, it reads the error tracker, logs or metrics the project names, finds problems that are new, checks open issues for each, and opens one issue per new problem with its evidence. It never changes code, rolls back or touches data. Use for "watch the deploy", "check production after this merge", or a recurring "turn prod errors into issues". Called by issue-to-merge at stage 14.
+description: Follows a deploy, or reads production errors on a schedule, and opens one issue per new problem with its evidence, read only. Use to watch a deploy, check production after a merge, or turn production errors into issues.
 argument-hint: "[merged PR link or commit | since: <time>]"
 ---
 

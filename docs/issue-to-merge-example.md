@@ -33,7 +33,7 @@ Issue #42: "Admins need to export orders as CSV."
 |---|---|
 | Rules | It reads `AGENTS.md`, CI and the PR template. The done gate is `npm run check`, and `merge: low` is on. |
 | 1-2 | It reads #42 and finds no duplicate. The task is a feature at medium risk: a new route that reads orders but doesn't write them. |
-| 3 | `/spec` answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
+| 3 | `/write-spec` answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
 | You | You reply on #42: "include refunds, as a negative total". You run `/issue-to-merge 42` again. |
 | 4 | Another model writes five scenarios from the spec alone, such as "an admin exports an empty month". It returns only the path and the count. |
 | 5 | Skipped. The route follows the existing `/orders` pattern and crosses no boundary. |
