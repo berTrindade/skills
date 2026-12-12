@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Turns a task, an issue, a sentence or a rough plan, into a spec someone can build and check. It first asks the code and docs every question they can answer, then writes the goal in a user's words, acceptance criteria that a command, test or visit can check, what is out of scope, and every unknown left, marked as a gap or an assumption. Use before building anything, for "write a spec for", "what exactly should this do", or when a task is vague. Called by issue-to-merge at stage 3.
-argument-hint: "[issue number | task in one sentence | path to a plan] [post]"
+argument-hint: "[issue number | task in one sentence | path to a plan] [post] [return]"
 ---
 
 # Spec
@@ -67,8 +67,11 @@ Keep it to what the task needs. A one-line fix gets one criterion.
 
 - **Alone:** show the spec and ask each `[GAP]` as a question. Stop until they are
   answered, then update the spec.
-- **With `post`, or when called by another skill that asks for it:** post the spec as a
-  comment on the issue, ending with the gaps as questions, and return the spec.
+- **With `post`:** post the spec as a comment on the issue, ending with the gaps as
+  questions.
+- **With `return`:** return the spec without asking or stopping. The caller decides what
+  happens next. Another skill calling this one passes `return`, and `post` too when
+  there is an issue.
 - **Too vague for any checkable criterion:** return the questions instead of a spec.
 
 ## Credits
