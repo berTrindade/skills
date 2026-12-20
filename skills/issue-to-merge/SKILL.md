@@ -54,6 +54,9 @@ workflows, and the scripts in the package manifest or Makefile. Write down, in t
 - **The issue tracker** and how to read, comment on and label issues.
 - **The product.** How to run it locally, any skill that drives it, any staging or
   preview environment.
+- **Worktrees.** How a fresh worktree gets ready to work in, such as installing
+  dependencies and copying local env files, and how two of them run the product or its
+  tests at once without sharing a port.
 - **Review and PR rules.** Required reviewers or review skills, the PR format or skill,
   the merge method.
 - **Operations.** How deploys happen, and where errors and metrics are read.
@@ -167,7 +170,9 @@ security or accessibility. Log the rung you stopped at.
 ## 7. Tests first, then code
 
 Branch from the latest default branch, named the way the project names branches, in a
-worktree when the checkout has other work open.
+worktree of its own named after the issue, always, so other issues can run at the same
+time. Set it up the way the project says, and don't share a port with another worktree.
+Every later stage runs in that worktree.
 
 - **Tests first.** Write the tests the criteria need, test behavior and not
   implementation, and see each fail for the right reason. Commit them alone, before the
@@ -295,6 +300,8 @@ Read the decision log. For each mistake that happened twice in this run, or that
 corrected, propose the strongest fix that would have stopped it, in this order: the
 code's structure, a type, a lint rule, a check in the done gate, a test, and a line in
 the agent instructions last. Each proposal names the real mistake its check would have
-failed on. Open one issue per proposal, and one per shortcut taken, outside this PR, and
+failed on, and proves it: run the check against the commit or diff that had the mistake,
+and quote the failure. A check that would have passed there isn't proposed. Open one
+issue per proposal, and one per shortcut taken, outside this PR, and
 list them in the final reply. A run that stops at the stage 13 gate does this stage
 before it stops, and doesn't repeat it after stage 14.
