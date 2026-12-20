@@ -299,6 +299,8 @@ Read the decision log. For each mistake that happened twice in this run, or that
 corrected, propose the strongest fix that would have stopped it, in this order: the
 code's structure, a type, a lint rule, a check in the done gate, a test, and a line in
 the agent instructions last. Each proposal names the real mistake its check would have
-failed on. Open one issue per proposal, and one per shortcut taken, outside this PR, and
+failed on, and proves it: run the check against the commit or diff that had the mistake,
+and quote the failure. A check that would have passed there isn't proposed. Open one
+issue per proposal, and one per shortcut taken, outside this PR, and
 list them in the final reply. A run that stops at the stage 13 gate does this stage
 before it stops, and doesn't repeat it after stage 14.
