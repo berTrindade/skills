@@ -54,6 +54,9 @@ workflows, and the scripts in the package manifest or Makefile. Write down, in t
 - **The issue tracker** and how to read, comment on and label issues.
 - **The product.** How to run it locally, any skill that drives it, any staging or
   preview environment.
+- **Worktrees.** How a fresh worktree gets ready to work in, such as installing
+  dependencies and copying local env files, and how two of them run the product or its
+  tests at once without sharing a port.
 - **Review and PR rules.** Required reviewers or review skills, the PR format or skill,
   the merge method.
 - **Operations.** How deploys happen, and where errors and metrics are read.
@@ -166,7 +169,9 @@ security or accessibility. Log the rung you stopped at.
 ## 7. Tests first, then code
 
 Branch from the latest default branch, named the way the project names branches, in a
-worktree when the checkout has other work open.
+worktree of its own named after the issue, always, so other issues can run at the same
+time. Set it up the way the project says, and don't share a port with another worktree.
+Every later stage runs in that worktree.
 
 - **Tests first.** Write the tests the criteria need, test behavior and not
   implementation, and see each fail for the right reason. Commit them alone, before the

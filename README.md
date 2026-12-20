@@ -71,7 +71,7 @@ flowchart TD
 
 Hexagons are where a person can step in: approving the spec for medium or high risk, and the merge. Arrows going back are the loops.
 
-1. **Before any code:** it first learns your repo's rules, then sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
+1. **Before any code:** it first learns your repo's rules, and works in a worktree of its own so other issues can run at the same time. It then sets a risk and interrogates the task into a spec. It also has another model write test scenarios that the code never sees.
 2. **The code:** it asks whether the code needs to exist at all. Then it writes failing tests first and passes your done gate.
 3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
 4. **The review:** it opens the PR with evidence and runs up to three rounds of fresh review on more than one model. A finding counts only with a run that proves it, and a second agent checks every dismissal.
