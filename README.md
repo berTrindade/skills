@@ -75,7 +75,7 @@ Hexagons are where a person can step in: approving the spec for medium or high r
 2. **The code:** it asks whether the code needs to exist at all. Then it writes failing tests first and passes your done gate.
 3. **The proof:** three agents use the running product as a newcomer, an expert and a program would. A separate judge tries to disprove every bug they report.
 4. **The review:** it opens the PR with evidence and runs up to three rounds of fresh review on more than one model. A finding counts only with a run that proves it, and a second agent checks every dismissal.
-5. **The merge:** a verifier that wrote none of the code checks the exact commit. Then it watches the PR, fixing each new failure and answering each comment, until the live PR is ready: up to date, mergeable and green on that commit. A person merges, unless your project lets low-risk work merge on its own with `merge: low`.
+5. **The merge:** a verifier that wrote none of the code checks the exact commit. Then it watches the PR, fixing each new failure and answering each comment, until the live PR is ready: up to date, mergeable and green on that commit. A person merges, unless your project lets work merge on its own with `merge: low`, or `merge: medium` for low and medium risk.
 6. **Afterwards:** it turns repeated mistakes into checks. Run it again after the merge and it watches the first environment the merge reaches. Promotion to production stays with a person or the pipeline, and `/prod-watch` watches the release and turns production errors into issues.
 
 It takes its commands, reviewers and PR format from your `AGENTS.md`, `CLAUDE.md`, CI and templates. The stages bring together ideas from:

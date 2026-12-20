@@ -59,7 +59,8 @@ workflows, and the scripts in the package manifest or Makefile. Write down, in t
 - **Operations.** How deploys happen, and where errors and metrics are read.
 - **This skill's settings**, from a section named `issue-to-merge` in `AGENTS.md` or
   `CLAUDE.md`, or from the arguments:
-  - `merge: low` lets stage 13 merge low-risk work. Off by default.
+  - `merge: low` lets stage 13 merge low-risk work, and `merge: medium` low and medium.
+    High risk never merges itself. Off by default.
   - `risk: high <paths or areas>` and `risk: low <paths or areas>` override stage 2.
   - `rounds: <n>` changes the review cap of three.
 
@@ -269,8 +270,8 @@ was checked by hand. Mark it ready, and watch it until it is ready to merge, as
 when it falls behind, and stop only when the live PR passes every test of readiness
 there.
 
-**Gate.** Merge only when all of these hold: the risk is low, the project set
-`merge: low`, the watch found the PR ready, the verifier passed on the current head, CI has run on that head and passed,
+**Gate.** Merge only when all of these hold: the project's `merge` setting covers the
+risk, the watch found the PR ready, the verifier passed on the current head, CI has run on that head and passed,
 not merely shown nothing failing, and the branch protection allows it. If the project's CI
 skips draft PRs, mark the PR ready first and wait for it. Use the project's merge method. Otherwise run stage 15, then stop here. A
 person reads the evidence, not the whole diff, and merges. End with the PR link, the
