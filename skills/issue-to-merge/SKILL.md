@@ -235,7 +235,9 @@ round becomes a finding for stage 12, which fixes it or lists it as open.
 
 ## 11. PR with evidence
 
-Push and open the PR as a draft, in the project's PR format and with its PR skill. Either
+Before the first push, scan the branch's diff for secrets, such as keys, tokens, private
+keys and env files, and stop if one is there. Rebase onto the latest default branch and
+run stage 8 again if anything changed. Then push and open the PR as a draft, in the project's PR format and with its PR skill. Either
 way, put `Closes #<issue>` in the body when there is an issue, so a later run finds the PR
 from it. Add the spec from stage 3 (goal, criteria, out of scope, assumptions) at the
 end, under a collapsed `Spec` section. A resumed run reads it from there. If the project
@@ -267,10 +269,13 @@ counts only for that commit. Any later push needs a new one.
 
 Then update the PR body with the spec's assumptions, the explorers' findings, each review
 finding round by round with its verdict and second opinion, the verified commit and what
-was checked by hand. Mark it ready.
+was checked by hand. Mark it ready, and watch it until it is ready to merge, as
+[reference/watch.md](reference/watch.md) says: act on each new check and comment, rebase
+when it falls behind, and stop only when the live PR passes every test of readiness
+there.
 
 **Gate.** Merge only when all of these hold: the risk is low, the project set
-`merge: low`, the verifier passed on the current head, CI has run on that head and passed,
+`merge: low`, the watch found the PR ready, the verifier passed on the current head, CI has run on that head and passed,
 not merely shown nothing failing, and the branch protection allows it. If the project's CI
 skips draft PRs, mark the PR ready first and wait for it. Use the project's merge method. Otherwise run stage 15, then stop here. A
 person reads the evidence, not the whole diff, and merges. End with the PR link, the
