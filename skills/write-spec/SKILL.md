@@ -70,7 +70,7 @@ Keep it to what the task needs. A one-line fix gets one criterion.
 - **With `post`:** post the spec as a comment on the issue, ending with the gaps as
   questions.
 - **With `return`:** return the spec without asking or stopping. The caller decides what
-  happens next. Another skill calling this one passes `return`, and `post` too when
+  happens next, and goes on in the same turn: the spec is its input, not its reply. Another skill calling this one passes `return`, and `post` too when
   there is an issue.
 - **Too vague for any checkable criterion:** return the questions instead of a spec.
 

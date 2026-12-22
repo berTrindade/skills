@@ -122,8 +122,16 @@ Without one, the spec goes in the reply. It asks the code first, then writes the
 checkable acceptance criteria, what is out of scope, and the unknowns as `[GAP]` or
 `[ASSUMPTION]`.
 
+Its arguments also name where the person answers, when the invoking prompt said, and end
+with "then continue at the issue-to-merge stage 3 gate in this turn": that text is what is
+in front of you when `write-spec` finishes.
+What `write-spec` returns is this stage's input, not the reply: go on to the gate in the
+same turn.
+
 **Gate.** For medium or high risk, or any `[GAP]`, stop until a person approves the spec
-on the issue, or in the reply when there is none. Low risk with only assumptions goes
+on the issue, or in the reply when there is none. When the invoking prompt names where
+the person answers, such as a file or a channel, ask there and read the answer there.
+That answer is the approval, or the hold. Low risk with only assumptions goes
 on, and the PR lists them. A task too vague for checkable criteria stops here with the
 questions `write-spec` returned.
 
@@ -217,18 +225,19 @@ keep this stage's rules.
 3. **Collect** the reports into one list, duplicates merged, each item tagged with who
    saw it.
 
-Every later version of the branch, a review fix included, runs this stage and stage 10
-again with all three explorers.
+The second version of the branch runs this stage and stage 10 again with all three
+explorers. There is no third explorer round: after it, a fix, a review fix included, gets
+only `bug-judge` on what that fix changed.
 
 ## 10. Judge each bug
 
 Run the `bug-judge` skill on every reported bug and failed scenario, with where the
 product runs. Then triage its results in the main session, defaulting to ignore:
 
-- **Fix:** a confirmed bug in what the branch changed, that a user would hit, with a
-  small fix. Test first.
-- **Ask:** a real problem outside the branch's scope, or one that would change a design
-  or a rule. It goes in the PR as a question.
+- **Fix:** a confirmed bug in what the branch changed, that breaks an acceptance
+  criterion or the behavior the branch kept, with a small fix. Test first.
+- **Ask:** a confirmed bug no criterion covers, a real problem outside the branch's
+  scope, or one that would change a design or a rule. It goes in the PR as a question.
 - **Ignore:** everything else, friction and "would be nicer" included, with the reason.
 
 After fixes, run stages 8, 9 and this stage again. What the judge confirms in that second
