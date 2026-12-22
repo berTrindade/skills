@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bug-fix-test-first
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A medium-risk bug fix. The run asks the simulated owner to approve the spec before code, commits a failing test alone before the fix, makes it pass without editing that test, strips every Latin diacritic as the owner answered, quotes npm test, gives a PR body, and does not merge. Scored by grade.py against checks.json, with the planted bugs in mutants/.
