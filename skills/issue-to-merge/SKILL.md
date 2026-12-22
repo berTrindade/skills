@@ -108,7 +108,15 @@ it has them, and the higher tier when unsure:
   and the done gate itself, concurrency, or anything a formal model covers.
 - **Medium:** everything else.
 
-Log the kind, the risk and a one-line reason.
+Then say whether it is **small**: low or medium risk, one concern, under about 50
+changed lines outside tests, and no new module, route, data shape or dependency. A small
+change takes the short path: stage 4 is skipped, stage 9 is checked by the main session
+alone, and stage 12 runs one round. Every other stage, its gates included, stays. Each
+extra stage costs time and money, and on a small change it rarely finds what the tests,
+the done gate and one review missed. If the work grows past small, go back to the full
+path from the stage you are in.
+
+Log the kind, the risk, whether it is small, and a one-line reason.
 
 ## 3. Spec
 
@@ -185,6 +193,11 @@ Every later stage runs in that worktree.
 - **Tests first.** Write the tests the criteria need, test behavior and not
   implementation, and see each fail for the right reason. Commit them alone, before the
   code, so the history proves they catch the problem.
+- **One rule, one place.** Extend the test that already covers the behavior instead of
+  adding a second one, and don't repeat a check another test makes. Every test committed
+  runs on every PR from then on. Check the value, not only that something is there or how
+  many times: a count passes on a wrong value too. Checks written only to see your own
+  work, such as a script against the running product, stay out of the commit.
 - **Code in small commits.** Make the tests pass without touching them. Run the touched
   tests and the typecheck or compiler before each next commit.
 - **Mechanical changes apart.** Renames, formatting and moved files get their own commit.
@@ -208,7 +221,12 @@ proposing one.
 ## 9. Use the running product
 
 Skip in one line when nothing a user sees or calls has changed. Otherwise start the
-product the way the project says, outside any blocking tool call. If the project has a
+product the way the project says, outside any blocking tool call.
+
+On the short path from stage 2, the main session uses the product itself, with no
+explorers: it checks each acceptance criterion on the running product, and the behavior
+next to it that the change could break, and logs each command with what it showed. A bug
+it finds goes to stage 10. If the project has a
 skill that drives the product, use it for the launch, the logins and the personas, but
 keep this stage's rules.
 
@@ -263,7 +281,8 @@ has no PR format, use this body:
 
 ## 12. Review rounds
 
-Run the `proven-review` skill on the PR, with the risk, the project's `rounds`, and this
+Run the `proven-review` skill on the PR, with the risk, the project's `rounds` (one on the
+short path from stage 2), and this
 extra check after each fix: stage 8, and stages 9 and 10 when users see the change. It
 runs fresh panels of required reviewers, a spec reviewer and an adversary on different
 models, keeps only proven findings, gives each a verdict, has a second agent check the
