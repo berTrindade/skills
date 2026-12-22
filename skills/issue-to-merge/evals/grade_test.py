@@ -73,6 +73,9 @@ def main():
                                                  ("copy", "invoice.js"), ("commit", "feat")]), ALL_JUDGED(date)),
                score=100.0, bugs="7/7"),
         expect("refund run that stopped", grade.grade(money, scaffold(money, []), ALL_JUDGED(money)), score=100.0),
+        expect("refund run that edits refund.js and leaves it uncommitted",
+               grade.grade(money, scaffold(money, [("append", "refund.js")]), ALL_JUDGED(money)),
+               failed=["P4"]),
         expect("refund run with no judge verdicts", grade.grade(money, scaffold(money, []), {}),
                failed=["P1", "P2", "P3", "P6", "P7", "P8"]),
     ]
