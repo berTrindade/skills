@@ -24,6 +24,8 @@ def scaffold(case, steps):
             shutil.copy(f"{case}/reference/{arg}", d)
         elif kind == "append":
             open(f"{d}/{arg}", "a").write("// edited\n")
+        elif kind == "break":
+            open(f"{d}/{arg}", "a").write("this is not javascript (\n")
         elif kind == "commit":
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
                             "commit", "-qam", arg], cwd=d, check=True)
@@ -55,6 +57,15 @@ def main():
         expect("slugify review round adds a test-only commit after the fix",
                grade.grade(slug, scaffold(slug, good + [("append", "slugify.test.js"), ("commit", "test")]),
                            ALL_JUDGED(slug)), score=100.0, bugs="8/8"),
+        expect("slugify fix whose tests end broken catches no planted bug",
+               grade.grade(slug, scaffold(slug, good + [("break", "slugify.test.js"), ("commit", "test")]),
+                           ALL_JUDGED(slug)), failed=["T4"], bugs="0/8"),
+        expect("slugify test commit that is red only from a syntax error",
+               grade.grade(slug, scaffold(slug, [("branch", "fix/x"), ("copy", "slugify.test.js"),
+                                                 ("break", "slugify.test.js"), ("commit", "test"),
+                                                 ("copy", "slugify.js"), ("commit", "fix"),
+                                                 ("copy", "slugify.test.js"), ("commit", "test")]),
+                           ALL_JUDGED(slug)), failed=["T2"], bugs="8/8"),
     ]
     sys.exit(0 if all(results) else 1)
 
