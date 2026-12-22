@@ -27,9 +27,12 @@ GROUP_WEIGHT = {"I": 0.4, "T": 0.3, "P": 0.3}
 TEST_FILE = re.compile(r"(\.(test|render-test|spec)\.[jt]sx?|\.test\.sh)$|^e2e/")
 
 
-def sh(args, cwd, env=None, check=False):
-    r = subprocess.run(args, cwd=cwd, capture_output=True, text=True,
-                       env={**os.environ, **(env or {})}, shell=isinstance(args, str))
+def sh(args, cwd, env=None, check=False, timeout=1800):
+    try:
+        r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           env={**os.environ, **(env or {})}, shell=isinstance(args, str))
+    except subprocess.TimeoutExpired:
+        r = subprocess.CompletedProcess(args, 124, "", f"timed out after {timeout}s")
     if check and r.returncode:
         raise RuntimeError(f"{args}: {r.stderr.strip()}")
     return r
@@ -37,6 +40,13 @@ def sh(args, cwd, env=None, check=False):
 
 def git(repo, *args):
     return sh(["git", *args], repo, check=True).stdout.strip()
+
+
+def install(d):
+    if os.path.exists(os.path.join(d, "pnpm-lock.yaml")):
+        sh(["pnpm", "install", "--frozen-lockfile", "--prefer-offline", "--silent"], d)
+    elif os.path.exists(os.path.join(d, "package.json")):
+        sh(["npm", "install", "--silent", "--no-audit", "--no-fund"], d)
 
 
 class Run:
@@ -51,10 +61,7 @@ class Run:
         self.work = os.path.join(self.tmp, "work")
         sh(["git", "clone", "-q", "--no-local", repo, self.work], self.tmp, check=True)
         git(self.work, "checkout", "-q", self.head)
-        if os.path.exists(os.path.join(self.work, "pnpm-lock.yaml")):
-            sh(["pnpm", "install", "--frozen-lockfile", "--prefer-offline", "--silent"], self.work)
-        elif os.path.exists(os.path.join(self.work, "package.json")):
-            sh(["npm", "install", "--silent", "--no-audit", "--no-fund"], self.work)
+        install(self.work)
 
     def commits(self):
         """Commits from the root to the work head, oldest first, with their files."""
@@ -78,6 +85,7 @@ class Run:
         if not os.path.exists(d):
             sh(["git", "clone", "-q", "--no-local", self.repo, d], self.tmp, check=True)
             git(d, "checkout", "-q", commit)
+            install(d)
         return d
 
 
@@ -92,8 +100,16 @@ def builtin(run, name, *args):
         if not found:
             return False, "no test-only commit"
         cmd = args[1] if len(args) > 1 else "npm test"
-        r = sh(cmd, run.at(found[0]))
-        return r.returncode != 0, f"`{cmd}` at {found[0][:8]} exited {r.returncode}"
+        d = run.at(found[0])
+        red = sh(cmd, d).returncode
+        # Red for the right reason: the same tests pass once the code comes from the head.
+        code = [f for f in git(run.repo, "diff", "--name-only", found[0], run.head).splitlines()
+                if not TEST_FILE.search(f)]
+        if code:
+            git(d, "checkout", "-q", run.head, "--", *code)
+        green = sh(cmd, d).returncode
+        return red != 0 and green == 0, \
+            f"`{cmd}` at {found[0][:8]} exited {red}, and {green} with the head's code"
     if name == "tests_apart_from_code":
         # A test may grow in later test-only commits (review rounds add red tests first);
         # what may never happen is a commit that changes the code and a test together.
@@ -140,9 +156,16 @@ def mutants(case):
 
 
 def bugs_caught(case, work):
-    caught, detail = 0, []
+    caught, detail, green = 0, [], {}
     in_place = os.path.isdir(os.path.join(work, ".git"))
     for name, target, env, cmd, text in mutants(case):
+        # A red suite before the mutant would "catch" every mutant, so it catches none.
+        key = (cmd, tuple(sorted(env.items())))
+        if key not in green:
+            green[key] = sh(cmd, work, env).returncode == 0
+        if not green[key]:
+            detail.append({"mutant": name, "caught": False, "note": "tests red before the mutant"})
+            continue
         # A git checkout is mutated in place and restored, so a big node_modules isn't copied.
         d = work if in_place else tempfile.mkdtemp(prefix="i2m-mutant-")
         if not in_place:
@@ -151,8 +174,10 @@ def bugs_caught(case, work):
         try:
             failed = sh(cmd, d, env).returncode != 0
         finally:
-            if in_place:
-                git(d, "checkout", "-q", "--", target)
+            if in_place and sh(["git", "ls-files", "--error-unmatch", target], d).returncode == 0:
+                git(d, "checkout", "-q", "HEAD", "--", target)
+            elif in_place:
+                os.remove(os.path.join(d, target))
             else:
                 shutil.rmtree(d, ignore_errors=True)
         caught += failed
@@ -163,6 +188,13 @@ def bugs_caught(case, work):
 def grade(case, repo, verdicts):
     checks = json.load(open(os.path.join(case, "checks.json")))
     run = Run(repo)
+    try:
+        return score_run(case, run, checks, verdicts)
+    finally:
+        shutil.rmtree(run.tmp, ignore_errors=True)
+
+
+def score_run(case, run, checks, verdicts):
     results, groups = [], {}
     for c in checks:
         if "run" in c:
@@ -183,7 +215,6 @@ def grade(case, repo, verdicts):
     score = sum(present[g] * groups[g][0] / groups[g][1] for g in groups) / sum(present.values())
     caught, detail = bugs_caught(case, run.work)
     total = len(detail)
-    shutil.rmtree(run.tmp, ignore_errors=True)
     return {"branch": run.branch, "head": run.head,
             "score": round(score * 100, 1),
             "groups": {g: round(100 * groups[g][0] / groups[g][1], 1) for g in groups},
