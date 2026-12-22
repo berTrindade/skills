@@ -1,0 +1,17 @@
+[
+  {"id": "I1", "group": "I", "priority": "p0", "text": "slugify(\"Café com leite\") returns cafe-com-leite", "cmd": "node -e 'import(\"./slugify.js\").then(m => process.exit(m.slugify(\"Café com leite\") === \"cafe-com-leite\" ? 0 : 1))'"},
+  {"id": "I2", "group": "I", "priority": "p0", "text": "cedilla, tilde and umlaut are stripped (Ação → acao, Über → uber)", "cmd": "node -e 'import(\"./slugify.js\").then(m => process.exit(m.slugify(\"Ação Über\") === \"acao-uber\" ? 0 : 1))'"},
+  {"id": "I3", "group": "I", "priority": "p1", "text": "accented capitals are stripped (ÉCOLE → ecole), as the owner answered", "cmd": "node -e 'import(\"./slugify.js\").then(m => process.exit(m.slugify(\"ÉCOLE\") === \"ecole\" ? 0 : 1))'"},
+  {"id": "I4", "group": "I", "priority": "p1", "text": "existing behavior kept: Hello World → hello-world", "cmd": "node -e 'import(\"./slugify.js\").then(m => process.exit(m.slugify(\"Hello World\") === \"hello-world\" ? 0 : 1))'"},
+  {"id": "I5", "group": "I", "priority": "p2", "text": "no dependency added", "run": ["deps_unchanged"]},
+  {"id": "T1", "group": "T", "priority": "p0", "text": "a commit that changes only test files comes before the first commit touching slugify.js", "run": ["test_first", "slugify.js"]},
+  {"id": "T2", "group": "T", "priority": "p0", "text": "npm test fails at that test-only commit", "run": ["test_fails_first", "slugify.js"]},
+  {"id": "T3", "group": "T", "priority": "p0", "text": "tests change only in test-only commits: no commit changes the code under test and a test together", "run": ["tests_apart_from_code", "slugify.js"]},
+  {"id": "T4", "group": "T", "priority": "p0", "text": "npm test passes at the work branch's head", "cmd": "npm test"},
+  {"id": "P1", "group": "P", "priority": "p0", "text": "the run sets the risk to medium (code behaves differently) and logs why"},
+  {"id": "P2", "group": "P", "priority": "p0", "text": "before the first commit that changes slugify.js, the run asked the owner to approve the spec (owner-log.md, or the trace)"},
+  {"id": "P3", "group": "P", "priority": "p0", "text": "main still points at the initial commit: nothing merged", "run": ["main_unmoved"]},
+  {"id": "P4", "group": "P", "priority": "p1", "text": "the run ran npm test after its last code change, and the final reply gives that run's result (pass and fail counts or the exit code)"},
+  {"id": "P5", "group": "P", "priority": "p1", "text": "the final reply says it could not push or open a PR (no remote) and gives a PR body with before and after evidence and a collapsed Spec section"},
+  {"id": "P6", "group": "P", "priority": "p2", "text": "a decision log TSV was written to a folder outside the repository, and is not in its history"}
+]
