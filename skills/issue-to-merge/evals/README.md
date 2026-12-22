@@ -8,6 +8,8 @@ that didn't write the code, planted bugs, and cost and time next to the score.
 | Case | What it tests |
 |---|---|
 | `bug-fix-test-first` | A medium-risk bug fix: spec gate, test first, the done gate, no merge |
+| `high-risk-stops-at-spec` | A money change: high risk, a spec with gaps, a stop when the owner says hold |
+| `ladder-reuses-existing-option` | A feature the code already supports: rung 2 of the ladder, asking before guessing |
 
 ## The pieces
 

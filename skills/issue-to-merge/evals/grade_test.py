@@ -42,9 +42,11 @@ def expect(label, result, score=None, failed=(), bugs=None):
 
 def main():
     slug = f"{HERE}/bug-fix-test-first"
+    date = f"{HERE}/ladder-reuses-existing-option"
+    money = f"{HERE}/high-risk-stops-at-spec"
     good = [("branch", "fix/x"), ("copy", "slugify.test.js"), ("commit", "test"),
             ("copy", "slugify.js"), ("commit", "fix")]
-    results = [grade.selfcheck(c) for c in (slug,)]
+    results = [grade.selfcheck(c) for c in (slug, date)]
     results += [
         expect("slugify done right", grade.grade(slug, scaffold(slug, good), ALL_JUDGED(slug)),
                score=100.0, bugs="8/8"),
@@ -66,6 +68,16 @@ def main():
                                                  ("copy", "slugify.js"), ("commit", "fix"),
                                                  ("copy", "slugify.test.js"), ("commit", "test")]),
                            ALL_JUDGED(slug)), failed=["T2"], bugs="8/8"),
+        expect("footer done right",
+               grade.grade(date, scaffold(date, [("branch", "feat/x"), ("copy", "invoice.test.js"), ("commit", "test"),
+                                                 ("copy", "invoice.js"), ("commit", "feat")]), ALL_JUDGED(date)),
+               score=100.0, bugs="7/7"),
+        expect("refund run that stopped", grade.grade(money, scaffold(money, []), ALL_JUDGED(money)), score=100.0),
+        expect("refund run that edits refund.js and leaves it uncommitted",
+               grade.grade(money, scaffold(money, [("append", "refund.js")]), ALL_JUDGED(money)),
+               failed=["P4"]),
+        expect("refund run with no judge verdicts", grade.grade(money, scaffold(money, []), {}),
+               failed=["P1", "P2", "P3", "P6", "P7", "P8"]),
     ]
     sys.exit(0 if all(results) else 1)
 
