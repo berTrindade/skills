@@ -13,3 +13,6 @@ apart from the triage label.
 Run it with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` in `claude -p`. Without it the agent
 can send a long command, such as the done gate, to the background and end its turn to
 wait for it, and the run ends with the turn.
+With it set, start the product for stage 9 with the shell's own detach, such as `nohup`
+or the project's tmux session, and wait for CI with a command that returns when the
+checks finish, such as `gh pr checks --watch`.

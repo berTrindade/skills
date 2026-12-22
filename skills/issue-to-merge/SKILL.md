@@ -113,8 +113,10 @@ changed lines outside tests, and no new module, route, data shape or dependency.
 change takes the short path: stage 4 is skipped, stage 9 is checked by the main session
 alone, and stage 12 runs one round. Every other stage, its gates included, stays. Each
 extra stage costs time and money, and on a small change it rarely finds what the tests,
-the done gate and one review missed. If the work grows past small, go back to the full
-path from the stage you are in.
+the done gate and one review missed. Check the call again once the spec exists. If the
+work grows past small, go back to the full path from the stage you are in. Once code
+exists, stage 4 stays skipped, since its scenarios must be written before the code, and
+the PR says so.
 
 Log the kind, the risk, whether it is small, and a one-line reason.
 
@@ -221,14 +223,14 @@ proposing one.
 ## 9. Use the running product
 
 Skip in one line when nothing a user sees or calls has changed. Otherwise start the
-product the way the project says, outside any blocking tool call.
-
-On the short path from stage 2, the main session uses the product itself, with no
-explorers: it checks each acceptance criterion on the running product, and the behavior
-next to it that the change could break, and logs each command with what it showed. A bug
-it finds goes to stage 10. If the project has a
+product the way the project says, outside any blocking tool call. If the project has a
 skill that drives the product, use it for the launch, the logins and the personas, but
 keep this stage's rules.
+
+On the short path from stage 2, the main session uses the product itself, with no
+explorers, on every version of the branch: it checks each acceptance criterion on the
+running product, and the behavior next to it that the change could break, and logs each
+command with what it showed. A bug it finds goes to stage 10. The full path does this:
 
 1. **Explore.** Spawn three explorers at once, one on a different model, each a persona
    the change reaches: a newcomer, an experienced user, and an agent or program calling
@@ -243,8 +245,8 @@ keep this stage's rules.
 3. **Collect** the reports into one list, duplicates merged, each item tagged with who
    saw it.
 
-The second version of the branch runs this stage and stage 10 again with all three
-explorers. There is no third explorer round: after it, a fix, a review fix included, gets
+On the full path, the second version of the branch runs this stage and stage 10 again
+with all three explorers. There is no third explorer round: after it, a fix, a review fix included, gets
 only `bug-judge` on what that fix changed.
 
 ## 10. Judge each bug
@@ -282,8 +284,8 @@ has no PR format, use this body:
 ## 12. Review rounds
 
 Run the `proven-review` skill on the PR, with the risk, the project's `rounds` (one on the
-short path from stage 2), and this
-extra check after each fix: stage 8, and stages 9 and 10 when users see the change. It
+short path from stage 2, unless the project sets `rounds`), and this extra check after
+each fix: stage 8, then, when users see the change, what stage 9 asks for that version. It
 runs fresh panels of required reviewers, a spec reviewer and an adversary on different
 models, keeps only proven findings, gives each a verdict, has a second agent check the
 dismissals, and fixes and pushes between rounds. Keep its report for stage 13.
