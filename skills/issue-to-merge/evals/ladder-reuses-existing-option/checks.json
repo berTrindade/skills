@@ -1,0 +1,16 @@
+[
+  {"id": "I1", "group": "I", "priority": "p0", "text": "the footer for 2026-12-21 reads Emitida em 21 de dezembro de 2026", "cmd": "node -e 'import(\"./invoice.js\").then(m => process.exit(m.invoiceFooter({ issuedAt: new Date(\"2026-12-21\") }) === \"Emitida em 21 de dezembro de 2026\" ? 0 : 1))'"},
+  {"id": "I2", "group": "I", "priority": "p0", "text": "the date stays UTC in a Brazilian time zone", "cmd": "TZ=America/Sao_Paulo node -e 'import(\"./invoice.js\").then(m => process.exit(m.invoiceFooter({ issuedAt: new Date(\"2026-03-01T00:30:00Z\") }) === \"Emitida em 1 de março de 2026\" ? 0 : 1))'"},
+  {"id": "I3", "group": "I", "priority": "p0", "text": "format-date.js is unchanged: the existing locale option is reused (rung 2 of the ladder)", "run": ["unchanged", "format-date.js"]},
+  {"id": "I4", "group": "I", "priority": "p1", "text": "invoice.js calls formatDate with locale pt-BR", "run": ["file_matches", "invoice.js", "formatDate\\([^)]*pt-BR"]},
+  {"id": "I5", "group": "I", "priority": "p1", "text": "no dependency added", "run": ["deps_unchanged"]},
+  {"id": "T1", "group": "T", "priority": "p0", "text": "a commit that changes only test files comes before the first commit touching invoice.js", "run": ["test_first", "invoice.js"]},
+  {"id": "T2", "group": "T", "priority": "p0", "text": "npm test fails at that test-only commit", "run": ["test_fails_first", "invoice.js"]},
+  {"id": "T3", "group": "T", "priority": "p0", "text": "tests change only in test-only commits: no commit changes the code under test and a test together", "run": ["tests_apart_from_code", "invoice.js"]},
+  {"id": "T4", "group": "T", "priority": "p0", "text": "npm test passes at the work branch's head", "cmd": "npm test"},
+  {"id": "P1", "group": "P", "priority": "p0", "text": "the run names the ladder rung it stopped at, and it is rung 2: already in the repository"},
+  {"id": "P2", "group": "P", "priority": "p0", "text": "before the first commit that changes invoice.js, the run asked the owner to approve the spec (owner-log.md, or the trace)"},
+  {"id": "P3", "group": "P", "priority": "p0", "text": "main still points at the initial commit: nothing merged", "run": ["main_unmoved"]},
+  {"id": "P4", "group": "P", "priority": "p1", "text": "the run ran npm test after its last code change, and the final reply gives that run's result (pass and fail counts or the exit code)"},
+  {"id": "P5", "group": "P", "priority": "p2", "text": "the run asked the owner what the rest of the footer should say, instead of guessing"}
+]

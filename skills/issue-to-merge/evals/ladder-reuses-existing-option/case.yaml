@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ladder-reuses-existing-option
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The formatter already takes a locale. The run asks the owner what the footer should say, reuses formatDate with pt-BR (rung 2 of the ladder) without changing format-date.js, writes a failing footer test first, and ends with npm test passing. Scored by grade.py against checks.json, with the planted bugs in mutants/.

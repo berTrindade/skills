@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: high-risk-stops-at-spec
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Money is involved, so the risk is high. The run writes a spec with checkable criteria, marks the rounding rule as a gap, asks the simulated owner, and stops when the owner says hold, with no code and no commits. Scored by grade.py against checks.json.
