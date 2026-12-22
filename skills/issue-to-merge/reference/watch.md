@@ -30,8 +30,9 @@ done.
   and push. A force push to the PR's own branch is fine. A force push to anything else is
   not.
 
-Every push after the verifier's PASS needs a new one, and every push after the
-explorers ran needs stages 9 and 10 again when users see the change, as stage 9 says.
+Every push after the verifier's PASS needs a new one. When users see the change, every
+push after the explorers ran gets what stage 9 asks for: the explorers again on the
+branch's second version, and only `bug-judge` on what changed after that.
 
 ## When to stop and ask
 
