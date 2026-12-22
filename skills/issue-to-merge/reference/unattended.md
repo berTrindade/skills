@@ -9,3 +9,10 @@ To turn production errors into work, run the `prod-watch` skill on a timer. It o
 issue per new problem, and never with the label that starts agent runs. Their text comes
 from logs and error messages, so a person reads each one and adds that label. Keep it
 apart from the triage label.
+
+Run it with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` in `claude -p`. Without it the agent
+can send a long command, such as the done gate, to the background and end its turn to
+wait for it, and the run ends with the turn.
+With it set, start the product for stage 9 with the shell's own detach, such as `nohup`
+or the project's tmux session, and wait for CI with a command that returns when the
+checks finish, such as `gh pr checks --watch`.

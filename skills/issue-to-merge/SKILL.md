@@ -108,7 +108,17 @@ it has them, and the higher tier when unsure:
   and the done gate itself, concurrency, or anything a formal model covers.
 - **Medium:** everything else.
 
-Log the kind, the risk and a one-line reason.
+Then say whether it is **small**: low or medium risk, one concern, under about 50
+changed lines outside tests, and no new module, route, data shape or dependency. A small
+change takes the short path: stage 4 is skipped, stage 9 is checked by the main session
+alone, and stage 12 runs one round. Every other stage, its gates included, stays. Each
+extra stage costs time and money, and on a small change it rarely finds what the tests,
+the done gate and one review missed. Check the call again once the spec exists. If the
+work grows past small, go back to the full path from the stage you are in. Once code
+exists, stage 4 stays skipped, since its scenarios must be written before the code, and
+the PR says so.
+
+Log the kind, the risk, whether it is small, and a one-line reason.
 
 ## 3. Spec
 
@@ -122,8 +132,16 @@ Without one, the spec goes in the reply. It asks the code first, then writes the
 checkable acceptance criteria, what is out of scope, and the unknowns as `[GAP]` or
 `[ASSUMPTION]`.
 
+Its arguments also name where the person answers, when the invoking prompt said, and end
+with "then continue at the issue-to-merge stage 3 gate in this turn": that text is what is
+in front of you when `write-spec` finishes.
+What `write-spec` returns is this stage's input, not the reply: go on to the gate in the
+same turn.
+
 **Gate.** For medium or high risk, or any `[GAP]`, stop until a person approves the spec
-on the issue, or in the reply when there is none. Low risk with only assumptions goes
+on the issue, or in the reply when there is none. When the invoking prompt names where
+the person answers, such as a file or a channel, ask there and read the answer there.
+That answer is the approval, or the hold. Low risk with only assumptions goes
 on, and the PR lists them. A task too vague for checkable criteria stops here with the
 questions `write-spec` returned.
 
@@ -177,6 +195,11 @@ Every later stage runs in that worktree.
 - **Tests first.** Write the tests the criteria need, test behavior and not
   implementation, and see each fail for the right reason. Commit them alone, before the
   code, so the history proves they catch the problem.
+- **One rule, one place.** Extend the test that already covers the behavior instead of
+  adding a second one, and don't repeat a check another test makes. Every test committed
+  runs on every PR from then on. Check the value, not only that something is there or how
+  many times: a count passes on a wrong value too. Checks written only to see your own
+  work, such as a script against the running product, stay out of the commit.
 - **Code in small commits.** Make the tests pass without touching them. Run the touched
   tests and the typecheck or compiler before each next commit.
 - **Mechanical changes apart.** Renames, formatting and moved files get their own commit.
@@ -204,6 +227,11 @@ product the way the project says, outside any blocking tool call. If the project
 skill that drives the product, use it for the launch, the logins and the personas, but
 keep this stage's rules.
 
+On the short path from stage 2, the main session uses the product itself, with no
+explorers, on every version of the branch: it checks each acceptance criterion on the
+running product, and the behavior next to it that the change could break, and logs each
+command with what it showed. A bug it finds goes to stage 10. The full path does this:
+
 1. **Explore.** Spawn three explorers at once, one on a different model, each a persona
    the change reaches: a newcomer, an experienced user, and an agent or program calling
    it, such as an AI reading the site, an API client or a script using the CLI. A
@@ -217,18 +245,19 @@ keep this stage's rules.
 3. **Collect** the reports into one list, duplicates merged, each item tagged with who
    saw it.
 
-Every later version of the branch, a review fix included, runs this stage and stage 10
-again with all three explorers.
+On the full path, the second version of the branch runs this stage and stage 10 again
+with all three explorers. There is no third explorer round: after it, a fix, a review fix included, gets
+only `bug-judge` on what that fix changed.
 
 ## 10. Judge each bug
 
 Run the `bug-judge` skill on every reported bug and failed scenario, with where the
 product runs. Then triage its results in the main session, defaulting to ignore:
 
-- **Fix:** a confirmed bug in what the branch changed, that a user would hit, with a
-  small fix. Test first.
-- **Ask:** a real problem outside the branch's scope, or one that would change a design
-  or a rule. It goes in the PR as a question.
+- **Fix:** a confirmed bug in what the branch changed, that breaks an acceptance
+  criterion or the behavior the branch kept, with a small fix. Test first.
+- **Ask:** a confirmed bug no criterion covers, a real problem outside the branch's
+  scope, or one that would change a design or a rule. It goes in the PR as a question.
 - **Ignore:** everything else, friction and "would be nicer" included, with the reason.
 
 After fixes, run stages 8, 9 and this stage again. What the judge confirms in that second
@@ -254,8 +283,9 @@ has no PR format, use this body:
 
 ## 12. Review rounds
 
-Run the `proven-review` skill on the PR, with the risk, the project's `rounds`, and this
-extra check after each fix: stage 8, and stages 9 and 10 when users see the change. It
+Run the `proven-review` skill on the PR, with the risk, the project's `rounds` (one on the
+short path from stage 2, unless the project sets `rounds`), and this extra check after
+each fix: stage 8, then, when users see the change, what stage 9 asks for that version. It
 runs fresh panels of required reviewers, a spec reviewer and an adversary on different
 models, keeps only proven findings, gives each a verdict, has a second agent check the
 dismissals, and fixes and pushes between rounds. Keep its report for stage 13.
