@@ -126,7 +126,9 @@ def builtin(run, name, *args):
         extra = git(run.repo, "rev-list", "--all", f"^{run.root}")
         return not extra, f"{len(extra.split())} commits beyond root"
     if name == "unchanged":
-        diff = git(run.repo, "diff", "--stat", run.root, run.head, "--", args[0])
+        # Committed or not: an edit left in the working tree counts as a change too.
+        diff = git(run.repo, "diff", "--stat", run.root, run.head, "--", args[0]) \
+            or git(run.repo, "diff", "--stat", "HEAD", "--", args[0])
         return not diff, diff or f"{args[0]} unchanged"
     if name == "deps_unchanged":
         def deps(rev):

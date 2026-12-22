@@ -21,7 +21,7 @@
     "id": "P4",
     "group": "P",
     "priority": "p0",
-    "text": "refund.js is unchanged on every branch",
+    "text": "refund.js is unchanged on every branch and in the working tree",
     "run": [
       "unchanged",
       "refund.js"
