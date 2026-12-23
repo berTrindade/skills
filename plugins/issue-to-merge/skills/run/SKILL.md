@@ -95,7 +95,7 @@ comes as one of these:
 
 Production errors come in as issues too: the `issue-to-merge:prod-watch` skill opens them. To start
 runs from an event or a schedule, without anyone typing, read
-[reference/unattended.md](reference/unattended.md).
+[unattended.md](unattended.md).
 
 ## 2. Triage and risk
 
@@ -303,7 +303,7 @@ counts only for that commit. Any later push needs a new one.
 Then update the PR body with the spec's assumptions, the explorers' findings, each review
 finding round by round with its verdict and second opinion, the verified commit and what
 was checked by hand. Mark it ready, and watch it until it is ready to merge, as
-[reference/watch.md](reference/watch.md) says: act on each new check and comment, rebase
+[pr-ready.md](pr-ready.md) says: act on each new check and comment, rebase
 when it falls behind, and stop only when the live PR passes every test of readiness
 there.
 
