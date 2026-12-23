@@ -39,6 +39,23 @@ class Layout(unittest.TestCase):
                     continue
                 self.assertTrue((f.parent / ref).is_file(), f"{f.relative_to(ROOT)} links {ref}")
 
+    def test_each_stage_group_has_its_own_command(self):
+        readme = (ROOT.parents[1] / "README.md").read_text()
+        for name in STAGE_FILES[1:]:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text()
+            self.assertIn(f"\nname: {name}\n", text)
+            self.assertIn("\ndisable-model-invocation: true\n", text)
+            refs = [r for r in PLUGIN_REF.findall(text) if r.startswith("shared/")]
+            self.assertEqual(refs[0], "shared/rules.md", name)
+            self.assertIn(f"shared/{name}.md", refs, name)
+            self.assertIn(f"/issue-to-merge:{name}", readme, name)
+
+    def test_the_log_lives_where_a_later_session_finds_it(self):
+        rules = (SHARED / "rules.md").read_text()
+        self.assertIn("~/.claude/issue-to-merge/", rules)
+        for name in ("rules", "build"):
+            self.assertNotIn("mktemp", (SHARED / f"{name}.md").read_text(), name)
+
 
 if __name__ == "__main__":
     unittest.main()
