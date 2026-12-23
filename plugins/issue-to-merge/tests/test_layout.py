@@ -56,6 +56,29 @@ class Layout(unittest.TestCase):
         for name in ("rules", "build"):
             self.assertNotIn("mktemp", (SHARED / f"{name}.md").read_text(), name)
 
+    def test_every_named_command_exists(self):
+        names = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+        for f in markdown_files():
+            for name in re.findall(r"/issue-to-merge:([a-z-]+)", f.read_text()):
+                self.assertIn(name, names, f"{f.relative_to(ROOT)} names /issue-to-merge:{name}")
+
+    def test_later_commands_take_the_risk_from_stage_2(self):
+        for name in STAGE_FILES[2:]:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text()
+            self.assertIn("stage 2", text, name)
+
+    def test_hidden_scenarios_live_apart_from_the_log(self):
+        build = (SHARED / "build.md").read_text()
+        self.assertIn("~/.claude/issue-to-merge-holdout/", build)
+        self.assertNotIn("hidden/scenarios.md", build)
+
+    def test_merge_needs_the_review_of_this_pr(self):
+        self.assertIn("review-<PR>.md", (SHARED / "review.md").read_text())
+        self.assertIn("review-<PR>.md", (ROOT / "skills/merge/SKILL.md").read_text())
+
+    def test_stage_15_logs_that_it_ran(self):
+        self.assertIn("stage 15 done", (SHARED / "learn.md").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
