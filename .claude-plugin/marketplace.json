@@ -4,9 +4,14 @@
   "owner": {"name": "Bernardo T. Abreu", "url": "https://github.com/berTrindade"},
   "plugins": [
     {
+      "name": "issue-to-merge",
+      "source": "./plugins/issue-to-merge",
+      "description": "Take an issue to a proven, merge-ready pull request in any repository, in fifteen stages gated by risk."
+    },
+    {
       "name": "bernardo",
       "source": "./",
-      "description": "Take an issue to a proven, merge-ready pull request in any repository, and learn how things work from hand-drawn narrated films."
+      "description": "Learn how things work from hand-drawn narrated films."
     }
   ]
 }

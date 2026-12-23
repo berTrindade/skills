@@ -1,0 +1,8 @@
+{
+  "name": "issue-to-merge",
+  "description": "Take an issue to a proven, merge-ready pull request in any repository, in fifteen stages gated by risk.",
+  "author": {"name": "Bernardo T. Abreu", "url": "https://github.com/berTrindade"},
+  "repository": "https://github.com/berTrindade/skills",
+  "license": "MIT",
+  "keywords": ["workflow", "pull-request", "code-review", "testing", "agents"]
+}
