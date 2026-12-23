@@ -20,8 +20,8 @@ command with what it showed. A bug it finds goes to stage 10. The full path does
    "Use it as that person would. Don't read the source. Report bugs, friction and bad
    surprises, each with where, what you did, what happened and what you expected."
 2. **Scenarios.** Only when stage 4 wrote them. After the visit, and not before, each
-   explorer reads the scenarios file and marks each scenario it can reach passed, failed
-   or couldn't run.
+   explorer reads `scenarios.md` in the holdout folder stage 4 names, and marks each
+   scenario it can reach passed, failed or couldn't run.
 3. **Collect** the reports into one list, duplicates merged, each item tagged with who
    saw it.
 

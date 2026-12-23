@@ -9,8 +9,9 @@
   couldn't run is "unchecked", never a pass.
 - **Keep a decision log, one per issue.** It is `log.tsv` in the issue's state folder,
   `~/.claude/issue-to-merge/<owner>/<repo>/<issue>/`, outside the repository, so a later
-  session or another command finds it. With no issue, `<issue>` is the PR's number, or
-  a short slug of the task until there is a PR. Create the folder when it is missing, and append
+  session or another command finds it. With no issue, `<issue>` is `task-` and a slug of
+  the task in lowercase letters, digits and hyphens, fixed when the folder is made. The
+  PR body names it. Create the folder when it is missing, and append
   to the log when it exists. Each row is one decision: time, stage, decision, reason,
   evidence pointer and result. The PR body summarizes it. It is never committed. On
   another machine the folder is missing: rebuild what the stage needs from the issue

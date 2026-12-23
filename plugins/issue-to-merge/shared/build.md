@@ -6,10 +6,13 @@ Skip for low risk. Otherwise, before any code, spawn one subagent on a different
 with the spec and nothing else. It writes three to six end-to-end scenarios for the
 product's real users, whether people in a browser, callers of an API or CLI, or
 developers using a library. Each scenario has where the user starts, what they do and
-what they should see. It saves them to `hidden/scenarios.md` in the issue's state
-folder, apart from the log, and returns only the path and the count.
+what they should see. It saves them to `scenarios.md` in the holdout folder,
+`~/.claude/issue-to-merge-holdout/<owner>/<repo>/<issue>/`, apart from the state folder
+and the log, and returns only the count. When that file already exists, this stage has
+run: keep it.
 
-Don't open that file, and never give its path to an agent that writes code or tests. It
+Don't open that file or list the holdout folder, and never give its path, or the state
+folder's, to an agent that writes code or tests. It
 is a held-out set. The code is written without seeing it, so no test can be shaped to
 pass it. Stage 9 hands it to the explorers only.
 
