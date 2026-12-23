@@ -26,27 +26,27 @@ has.
 Issue #42: "Admins need to export orders as CSV."
 
 ```txt
-/issue-to-merge 42
+/issue-to-merge:run 42
 ```
 
 | Stage | What happens |
 |---|---|
 | Rules | It reads `AGENTS.md`, CI and the PR template. The done gate is `npm run check`, and `merge: low` is on. |
 | 1-2 | It reads #42 and finds no duplicate. The task is a feature at medium risk: a new route that reads orders but doesn't write them. |
-| 3 | `/write-spec` answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
-| You | You reply on #42: "include refunds, as a negative total". You run `/issue-to-merge 42` again. |
+| 3 | `/issue-to-merge:write-spec` answers from the code what it can, such as the existing auth middleware. It writes the spec: three criteria, a `[GAP]` asking whether refunded orders are included, and an `[ASSUMPTION]` for UTF-8 with a header row. It posts the spec on #42 and stops. |
+| You | You reply on #42: "include refunds, as a negative total". You run `/issue-to-merge:run 42` again. |
 | 4 | Another model writes five scenarios from the spec alone, such as "an admin exports an empty month". It returns only the path and the count. |
 | 5 | Skipped. The route follows the existing `/orders` pattern and crosses no boundary. |
 | 6 | The ladder stops at rung 4: `csv-stringify` is already a dependency. |
 | 7 | One `test:` commit with four failing tests, then the route in two small commits. |
 | 8 | `npm run check` passes, and so does a clean rerun. |
 | 9 | Three explorers try it: a new admin in the browser, a finance lead, and a script calling the API. The script reports that a customer name with a comma breaks the columns, and one scenario fails the same way. |
-| 10 | `/bug-judge` sends a judge on another model, which reproduces the comma bug and confirms it. You get a failing test, then a fix. The second round finds nothing new. |
+| 10 | `/issue-to-merge:bug-judge` sends a judge on another model, which reproduces the comma bug and confirms it. You get a failing test, then a fix. The second round finds nothing new. |
 | 11 | A draft PR with the spec collapsed at the end, test output before and after, and a sample CSV. |
-| 12 | `/proven-review`, round 1: the adversary proves a 500 error on a month with 50,000 orders by running a script. Fixed by streaming the response. The spec reviewer flags a sort order nobody asked for, and it is dismissed with the issue comment as evidence. A second agent agrees with the dismissal. Round 2 finds nothing. |
+| 12 | `/issue-to-merge:proven-review`, round 1: the adversary proves a 500 error on a month with 50,000 orders by running a script. Fixed by streaming the response. The spec reviewer flags a sort order nobody asked for, and it is dismissed with the issue comment as evidence. A second agent agrees with the dismissal. Round 2 finds nothing. |
 | 13 | A fresh verifier checks out the head commit and returns PASS. The risk is medium, so the run stops. It also does stage 15 now and opens one issue: "lint: forbid manual CSV joins". The PR is ready for you. |
 | You | You read the evidence and the review log, not the whole diff, and merge. |
-| 14 | Optional: `/issue-to-merge 42` again runs `/prod-watch`, which follows the deploy, calls the production endpoint once as a read-only explorer, and checks the error tracker for ten minutes. |
+| 14 | Optional: `/issue-to-merge:run 42` again runs `/issue-to-merge:prod-watch`, which follows the deploy, calls the production endpoint once as a read-only explorer, and checks the error tracker for ten minutes. |
 
 You spent about five minutes over the whole task: one answer on the issue and one merge.
 
@@ -61,15 +61,15 @@ it merges on its own. The final reply names the merged commit.
 
 ## Production errors
 
-Run on a schedule, `/prod-watch` reads the error tracker the project names:
+Run on a schedule, `/issue-to-merge:prod-watch` reads the error tracker the project names:
 
 ```txt
-/prod-watch since: 24h
+/issue-to-merge:prod-watch since: 24h
 ```
 
 Suppose it finds "TypeError in GET /orders/export since 14:02". It searches the open
 issues, finds no match, and opens #61 with the stack trace, the first time seen and a
-guess of medium risk. Then `/issue-to-merge 61` starts from there.
+guess of medium risk. Then `/issue-to-merge:run 61` starts from there.
 
 ## With a staging environment
 
@@ -88,7 +88,7 @@ CSV with a test admin, and reads the errors. Production waits for a person, who 
 the deploy in the CI's environment protection and tags `v1.8`. Then:
 
 ```txt
-/prod-watch v1.8
+/issue-to-merge:prod-watch v1.8
 ```
 
 It lists the PRs in `v1.8` since `v1.7`, warns if a commit in it never passed staging,
@@ -110,7 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npx @anthropic-ai/claude-code -p "/issue-to-merge ${{ github.event.issue.number }}"
+      - run: npx @anthropic-ai/claude-code -p "/issue-to-merge:run ${{ github.event.issue.number }}"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```

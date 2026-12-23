@@ -90,7 +90,7 @@ new evidence there as a comment instead. Otherwise open one issue with:
 - the project's triage label
 
 End with the deploy's status, what was used, and the issues opened or updated. Each
-issue can start `/issue-to-merge <issue>`.
+issue can start `/issue-to-merge:run <issue>`.
 
 ## Credits
 

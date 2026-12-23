@@ -1,5 +1,5 @@
 ---
-name: issue-to-merge
+name: run
 description: Takes one issue or task to a proven, merge-ready pull request in any repository, in fifteen stages gated by risk.
 disable-model-invocation: true
 argument-hint: "[issue or PR number | task in one sentence]"
@@ -311,7 +311,7 @@ not merely shown nothing failing, and the branch protection allows it. If the pr
 skips draft PRs, mark the PR ready first and wait for it. Use the project's merge method. Otherwise run stage 15, then stop here. A
 person reads the evidence, not the whole diff, and merges. End with the PR link, the
 risk, the rounds, the verified commit, the issues stage 15 opened and the open questions.
-After the merge, `/issue-to-merge` with the same number picks up at stage 14.
+After the merge, `/issue-to-merge:run` with the same number picks up at stage 14.
 
 ## 14. Watch the deploy
 

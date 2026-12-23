@@ -1,7 +1,7 @@
 # Running issue-to-merge unattended
 
 The skill doesn't start itself. To start it from an event, have a CI job or a scheduled
-agent run `claude -p "/issue-to-merge <number>"` when an issue gets the label the project
+agent run `claude -p "/issue-to-merge:run <number>"` when an issue gets the label the project
 uses for agent-ready work. Unattended, a gate posts its question on the issue or PR and
 stops, and the next run with the same number resumes from there.
 
