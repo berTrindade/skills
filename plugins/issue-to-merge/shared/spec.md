@@ -9,7 +9,7 @@ comes as one of these:
   that close it, then any whose body or branch names it. Continue only a PR this skill
   opened, one with the collapsed `Spec` section of stage 11, and ask before touching any
   other. Open PRs come first. One: continue it. Read its spec from the body, read the
-  comments on both the issue and the PR, start a new log folder and resume at stage 12.
+  comments on both the issue and the PR, keep appending to the issue's log, and resume at stage 12.
   Several: stop and ask which one. With no open PR and a merged one, resume at stage 14.
   PRs closed without a merge are history, not work to continue: start fresh and link
   them. A closed issue with no merged PR: stop and ask whether it is still wanted.

@@ -29,6 +29,20 @@ Hand it an issue and it takes the task to a pull request, in any repository. It 
 
 A sentence becomes an issue first. Run it again with the same number, the issue's or its PR's, and it picks up where it stopped.
 
+### One stage at a time
+
+Each group of stages is also a command of its own, for when you want to stop between them or run them in different sessions. Each one finds where the last stopped from the issue, its PR and a state folder per issue in `~/.claude/issue-to-merge/`, and ends with the next command to run.
+
+| Command | Stages | Starts from |
+|---|---|---|
+| `/issue-to-merge:spec 123` | 1–3: intake, triage and risk, the spec and its gate | an issue or a sentence |
+| `/issue-to-merge:build 123` | 4–8: hidden scenarios, design, the ladder, tests first, the done gate | an approved spec |
+| `/issue-to-merge:explore 123` | 9–10: use the running product, judge each bug | the issue's branch, green |
+| `/issue-to-merge:review 123` | 11–12: the PR with evidence, the review rounds | the issue's branch, green |
+| `/issue-to-merge:merge 318` | 13: the verifier, the watch until ready, the merge by risk | the reviewed PR |
+| `/issue-to-merge:watch 318` | 14: follow the deploy | the merged PR |
+| `/issue-to-merge:learn 318` | 15: repeated mistakes become checks | the issue's log |
+
 ```mermaid
 flowchart TD
   subgraph intake["Start"]

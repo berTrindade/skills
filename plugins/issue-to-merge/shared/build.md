@@ -6,8 +6,8 @@ Skip for low risk. Otherwise, before any code, spawn one subagent on a different
 with the spec and nothing else. It writes three to six end-to-end scenarios for the
 product's real users, whether people in a browser, callers of an API or CLI, or
 developers using a library. Each scenario has where the user starts, what they do and
-what they should see. It saves them to `scenarios.md` in a second folder made with
-`mktemp -d`, separate from the log, and returns only the path and the count.
+what they should see. It saves them to `hidden/scenarios.md` in the issue's state
+folder, apart from the log, and returns only the path and the count.
 
 Don't open that file, and never give its path to an agent that writes code or tests. It
 is a held-out set. The code is written without seeing it, so no test can be shaped to
