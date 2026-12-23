@@ -7,9 +7,15 @@
   rule conflicts with a stage, the project wins, and the run logs the conflict.
 - **Evidence for every "done".** Give the command and what it printed. A check that
   couldn't run is "unchecked", never a pass.
-- **Keep a decision log.** Start it as a TSV in a folder made with `mktemp -d`, outside
-  the repository. Each row is one decision: time, stage, decision, reason, evidence
-  pointer and result. The PR body summarizes it. It is never committed.
+- **Keep a decision log, one per issue.** It is `log.tsv` in the issue's state folder,
+  `~/.claude/issue-to-merge/<owner>/<repo>/<issue>/`, outside the repository, so a later
+  session or another command finds it. With no issue, `<issue>` is `task-` and a slug of
+  the task in lowercase letters, digits and hyphens, fixed when the folder is made. The
+  PR body names it. Create the folder when it is missing, and append
+  to the log when it exists. Each row is one decision: time, stage, decision, reason,
+  evidence pointer and result. The PR body summarizes it. It is never committed. On
+  another machine the folder is missing: rebuild what the stage needs from the issue
+  and the PR, and run stage 2 again if its row is gone.
 - **Judges are not writers.** Agents that write code use the session's model. Every panel
   that judges (designs, bugs, reviews, the patch) has at least one member on a different
   model. If another vendor's CLI is installed, such as `codex exec` or `gemini`, one

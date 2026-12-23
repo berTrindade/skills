@@ -25,4 +25,5 @@ short path from stage 2, unless the project sets `rounds`), and this extra check
 each fix: stage 8, then, when users see the change, what stage 9 asks for that version. It
 runs fresh panels of required reviewers, a spec reviewer and an adversary on different
 models, keeps only proven findings, gives each a verdict, has a second agent check the
-dismissals, and fixes and pushes between rounds. Keep its report for stage 13.
+dismissals, and fixes and pushes between rounds. Save its report as `review-<PR>.md` in
+the issue's state folder, with the PR's number, for stage 13.
