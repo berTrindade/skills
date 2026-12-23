@@ -32,7 +32,7 @@ done.
 
 Every push after the verifier's PASS needs a new one. When users see the change, every
 push after the explorers ran gets what stage 9 asks for: on the full path the explorers
-again on the branch's second version and only `bug-judge` after that, and on the short
+again on the branch's second version and only `issue-to-merge:bug-judge` after that, and on the short
 path the main session's own check again.
 
 ## When to stop and ask

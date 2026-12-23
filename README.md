@@ -14,7 +14,9 @@ In Claude Code, add the marketplace and install the plugins you want:
 
 `issue-to-merge` holds the fifteen stages and the four skills they call. `bernardo` holds `sketch-lesson`. Each command takes its plugin's name as a prefix, such as `/issue-to-merge:run` or `/bernardo:sketch-lesson`.
 
-Install `issue-to-merge` as a plugin, not with `npx skills`: its skills call each other by their plugin names.
+Install `issue-to-merge` as a plugin, not with `npx skills`: its skills call each other by their plugin names. `sketch-lesson` also installs on its own with `npx skills add berTrindade/skills`.
+
+**Coming from the `bernardo` plugin?** `issue-to-merge` and the four skills it calls moved out of it. `/bernardo:issue-to-merge` is now `/issue-to-merge:run`, and `/bernardo:write-spec`, `/bernardo:bug-judge`, `/bernardo:proven-review` and `/bernardo:prod-watch` are now `/issue-to-merge:write-spec` and so on. Install the `issue-to-merge` plugin, then update any instruction file or CI job that names the old commands.
 
 ## [`issue-to-merge`](plugins/issue-to-merge)
 
